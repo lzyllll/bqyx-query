@@ -14,6 +14,12 @@ from app.services.chart_service import ChartService
 router = APIRouter(prefix="/api/charts", tags=["charts"])
 
 
+@router.get("/union-names")
+async def get_union_names(ids: str = Query(...)):
+    names = await ChartService.union_names(ids)
+    return {"success": True, "data": [{"unionId": uid, "name": name} for uid, name in names.items()]}
+
+
 @router.get("/union-data")
 async def get_union_chart_data(
     request: Request,

@@ -53,7 +53,7 @@ CREATE INDEX IF NOT EXISTS idx_unions_name_trgm
 CREATE TABLE IF NOT EXISTS union_daily_snapshots (
   snap_date         DATE     NOT NULL,                -- 东八区(CST)日期 YYYY-MM-DD
   union_id          INTEGER  NOT NULL REFERENCES unions (union_id) ON UPDATE CASCADE,
-  contribution      BIGINT   NOT NULL,                -- 当日 00:00 总贡献（BIGINT 防止超 21 亿溢出）
+  contribution      BIGINT   NOT NULL DEFAULT 0,      -- 当日 00:00 总贡献（BIGINT 防止超 21 亿溢出）
   total_rank        SMALLINT NOT NULL,                -- 当日 00:00 总榜名次（写入时预排好）
   daily_growth      BIGINT,                           -- 当日完整日增长 = 次日00:00 - 当日00:00（次日00:00入库后回填）
   rank_change_1d    SMALLINT,                         -- 当日总榜排名上升 = 当日total_rank - 次日total_rank
@@ -95,7 +95,7 @@ CREATE TABLE IF NOT EXISTS union_hourly_snapshots (
   snap_date         DATE        NOT NULL,             -- 冗余东八区日期，方便按天过滤与清理
   snap_hour         SMALLINT    NOT NULL CHECK (snap_hour BETWEEN 0 AND 23),
   union_id          INTEGER     NOT NULL REFERENCES unions (union_id) ON UPDATE CASCADE,
-  contribution      BIGINT      NOT NULL,             -- 该整点累计总贡献
+  contribution      BIGINT      NOT NULL DEFAULT 0,   -- 该整点累计总贡献
   total_rank        SMALLINT    NOT NULL,             -- 该整点全服总榜名次
   hourly_growth     BIGINT,                           -- 本小时增长 = 本整点贡献 - 上一整点贡献（每小时入库后自动回填）
   rank_change_1h    SMALLINT,                         -- 本小时排名上升 = 上一整点名次 - 本整点名次

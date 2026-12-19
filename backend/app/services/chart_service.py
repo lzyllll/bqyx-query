@@ -77,6 +77,26 @@ class ChartService:
         return await ChartService._query_periodic(unions, start_d, end_d, scale, data_type)
 
     @staticmethod
+    async def union_names(value: str) -> dict[int, str | None]:
+        """按输入顺序解析前 20 个不同的军队 ID，保留未收录的 ID。"""
+        ids: dict[int, str | None] = {}
+        for token in re.split(r"[,，\s]+", value.strip()):
+            if token.isdecimal() and len(token) <= 10 and 0 < int(token) <= 2147483647:
+                ids[int(token)] = None
+                if len(ids) == 20:
+                    break
+        if not ids:
+            return {}
+        async with get_pool().acquire() as conn:
+            rows = await conn.fetch(
+                "SELECT union_id, name FROM unions WHERE union_id = ANY($1::int[])",
+                list(ids),
+            )
+        for row in rows:
+            ids[int(row["union_id"])] = row["name"]
+        return ids
+
+    @staticmethod
     async def _resolve_unions(
         *,
         query_type: ChartQueryType,
@@ -90,26 +110,12 @@ class ChartService:
         start_at: datetime,
         end_at: datetime,
     ) -> list[tuple[int, str]]:
+        if query_type == "id":
+            names = await ChartService.union_names(query_value or "")
+            return [(uid, name or f"ID:{uid}") for uid, name in names.items()]
+
         pool = get_pool()
         async with pool.acquire() as conn:
-            if query_type == "id":
-                if not query_value:
-                    return []
-                raw_ids = [
-                    int(tok)
-                    for tok in re.split(r"[,，\s]+", query_value.strip())
-                    if tok.isdigit() and int(tok) > 0
-                ]
-                unique_ids = list(dict.fromkeys(raw_ids))[:20]
-                if not unique_ids:
-                    return []
-                rows = await conn.fetch(
-                    "SELECT union_id, name FROM unions WHERE union_id = ANY($1::int[])",
-                    unique_ids,
-                )
-                name_map = {int(r["union_id"]): str(r["name"]) for r in rows}
-                return [(uid, name_map.get(uid, f"ID:{uid}")) for uid in unique_ids]
-
             if query_type == "name":
                 kw = (query_value or "").strip()
                 if not kw:

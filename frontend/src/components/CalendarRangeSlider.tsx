@@ -49,23 +49,12 @@ export function CalendarRangeSlider({
   const minMonth = minDate.slice(0, 7);
   const maxMonth = maxDate.slice(0, 7);
 
-  const [viewMonth, setViewMonth] = useState<string>(() => clampedEnd.slice(0, 7));
-
-  useEffect(() => {
-    const endM = clampedEnd.slice(0, 7);
-    setViewMonth(prev => (prev === endM ? prev : endM));
-  }, [clampedEnd]);
-
-  const { trackMin, trackMax, totalDays } = useMemo(() => {
-    const { firstDay, lastDay } = getMonthDateBounds(viewMonth);
-    const monthMin = clampDate(firstDay, minDate, maxDate);
-    const monthMax = clampDate(lastDay, minDate, maxDate);
-
-    const tMin = clampedStart < monthMin ? clampedStart : monthMin;
-    const tMax = clampedEnd > monthMax ? clampedEnd : monthMax;
-    const span = Math.max(1, diffDateDays(tMin, tMax));
-    return { trackMin: tMin, trackMax: tMax, totalDays: span };
-  }, [viewMonth, minDate, maxDate, clampedStart, clampedEnd]);
+  const viewMonth = clampedEnd.slice(0, 7);
+  const crossesMonth = clampedStart.slice(0, 7) !== viewMonth;
+  const { firstDay, lastDay } = getMonthDateBounds(viewMonth);
+  const trackMin = clampDate(firstDay, minDate, maxDate);
+  const trackMax = clampDate(lastDay, minDate, maxDate);
+  const totalDays = Math.max(1, diffDateDays(trackMin, trackMax));
 
   const startIdx = Math.max(0, Math.min(totalDays, diffDateDays(trackMin, clampedStart)));
   const endIdx = Math.max(startIdx, Math.min(totalDays, diffDateDays(trackMin, clampedEnd)));
@@ -103,7 +92,7 @@ export function CalendarRangeSlider({
 
   const startPct = (startIdx / totalDays) * 100;
   const endPct = (endIdx / totalDays) * 100;
-  const inclusiveDays = endIdx - startIdx + 1;
+  const inclusiveDays = diffDateDays(clampedStart, clampedEnd) + 1;
   const handlesClose = endPct - startPct < 16;
 
   const dayTicks = useMemo(() => {
@@ -238,7 +227,6 @@ export function CalendarRangeSlider({
   const handleSwitchMonth = (delta: number) => {
     const nextMonth = shiftYearMonth(viewMonth, delta);
     if (nextMonth < minMonth || nextMonth > maxMonth) return;
-    setViewMonth(nextMonth);
     const { firstDay, lastDay } = getMonthDateBounds(nextMonth);
     const s = clampDate(firstDay, minDate, maxDate);
     const e = clampDate(lastDay, minDate, maxDate);
@@ -351,141 +339,145 @@ export function CalendarRangeSlider({
 
         <span className="hidden sm:inline-flex items-center gap-1.5 text-xs text-ink-muted">
           <MoveHorizontal className="w-3.5 h-3.5 text-neutral-400" />
-          拖动滑块或点击日历选择日期
+          {crossesMonth ? '跨月范围请用起止日期调整' : '滑块仅限当月，跨月请用起止日期选择'}
         </span>
       </div>
 
       {/* Interactive Slider Rail */}
-      <div className="pt-7 pb-1 px-3 select-none">
-        <div
-          ref={trackRef}
-          onPointerDown={handleTrackPointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={finishDrag}
-          onPointerCancel={finishDrag}
-          className="relative h-8 flex items-center cursor-pointer touch-none"
-        >
-          {/* Inset Track Well (§6.1.3) */}
-          <div className="w-full h-2 rounded-full bg-neutral-200 shadow-inner relative">
-            {showDailyDots &&
-              Array.from({ length: totalDays + 1 }, (_, i) => (
-                <span
-                  key={i}
-                  style={{ left: `${(i / totalDays) * 100}%` }}
-                  className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-1 h-1 rounded-full bg-neutral-400/60 pointer-events-none"
-                />
-              ))}
-          </div>
-
-          {/* Active Lively Emerald Range Bar */}
+      {!crossesMonth && trackMin < trackMax && (
+        <div className="pt-7 pb-1 px-3 select-none">
           <div
-            data-slider-part="window"
-            style={{
-              left: `${startPct}%`,
-              width: `${Math.max(1.2, endPct - startPct)}%`,
-            }}
-            className={`absolute h-2.5 rounded-full bg-primary-400 transition-transform ${
-              dragging === 'window' ? 'cursor-grabbing scale-y-110' : 'cursor-grab'
-            }`}
-          />
-
-          {/* 合并气泡（当两端靠得较近时防重叠） */}
-          {handlesClose && (
-            <div
-              style={{ left: `${Math.max(8, Math.min(92, midPct))}%` }}
-              className="pointer-events-none absolute -top-6 -translate-x-1/2 px-2 py-0.5 rounded bg-neutral-900 text-white text-xs font-semibold whitespace-nowrap tabular-nums shadow-sm"
-            >
-              {clampedStart === clampedEnd
-                ? formatMonthDay(clampedStart)
-                : `${formatMonthDay(clampedStart)} ~ ${formatMonthDay(clampedEnd)}`}
+            ref={trackRef}
+            onPointerDown={handleTrackPointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={finishDrag}
+            onPointerCancel={finishDrag}
+            className="relative h-8 flex items-center cursor-pointer touch-none"
+          >
+            {/* Inset Track Well (§6.1.3) */}
+            <div className="w-full h-2 rounded-full bg-neutral-200 shadow-inner relative">
+              {showDailyDots &&
+                Array.from({ length: totalDays + 1 }, (_, i) => (
+                  <span
+                    key={i}
+                    style={{ left: `${(i / totalDays) * 100}%` }}
+                    className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-1 h-1 rounded-full bg-neutral-400/60 pointer-events-none"
+                  />
+                ))}
             </div>
-          )}
 
-          {/* Start Handle (lifts on drag §6.2.2) */}
-          <div
-            role="slider"
-            tabIndex={0}
-            aria-label="开始日期滑块"
-            aria-valuemin={0}
-            aria-valuemax={totalDays}
-            aria-valuenow={startIdx}
-            aria-valuetext={formatMonthDay(clampedStart)}
-            data-slider-part="start"
-            onKeyDown={e => handleThumbKeyDown('start', e)}
-            style={{ left: `${startPct}%` }}
-            className={`absolute -translate-x-1/2 w-5 h-5 rounded-full bg-surface-raised border-2 border-primary-500 transition-all focus:outline-none focus-visible:ring-4 focus-visible:ring-primary-200 ${
-              dragging === 'start'
-                ? 'scale-115 z-30 cursor-grabbing shadow-md'
-                : 'z-20 cursor-grab shadow-sm hover:shadow-md'
-            }`}
-          >
-            {!handlesClose && (
+            {/* Active Lively Emerald Range Bar */}
+            <div
+              data-slider-part="window"
+              style={{
+                left: `${startPct}%`,
+                width: `${Math.max(1.2, endPct - startPct)}%`,
+              }}
+              className={`absolute h-2.5 rounded-full bg-primary-400 transition-transform ${
+                dragging === 'window' ? 'cursor-grabbing scale-y-110' : 'cursor-grab'
+              }`}
+            />
+
+            {/* 合并气泡（当两端靠得较近时防重叠） */}
+            {handlesClose && (
               <div
-                className={`pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded text-xs font-semibold whitespace-nowrap tabular-nums shadow-xs ${
-                  dragging === 'start'
-                    ? 'bg-primary-600 text-white'
-                    : 'bg-neutral-900 text-white'
-                }`}
+                style={{ left: `clamp(48px, ${midPct}%, 100% - 48px)` }}
+                className="pointer-events-none absolute -top-6 -translate-x-1/2 px-2 py-0.5 rounded bg-neutral-900 text-white text-xs font-semibold whitespace-nowrap tabular-nums shadow-sm"
               >
-                {formatMonthDay(clampedStart)}
+                {clampedStart === clampedEnd
+                  ? formatMonthDay(clampedStart)
+                  : `${formatMonthDay(clampedStart)} ~ ${formatMonthDay(clampedEnd)}`}
               </div>
             )}
+
+            {/* Start Handle (lifts on drag §6.2.2) */}
+            <div
+              role="slider"
+              tabIndex={0}
+              aria-label="开始日期滑块"
+              aria-valuemin={0}
+              aria-valuemax={totalDays}
+              aria-valuenow={startIdx}
+              aria-valuetext={formatMonthDay(clampedStart)}
+              data-slider-part="start"
+              onKeyDown={e => handleThumbKeyDown('start', e)}
+              style={{ left: `${startPct}%` }}
+              className={`absolute -translate-x-1/2 w-5 h-5 rounded-full bg-surface-raised border-2 border-primary-500 transition-all focus:outline-none focus-visible:ring-4 focus-visible:ring-primary-200 ${
+                dragging === 'start'
+                  ? 'scale-115 z-30 cursor-grabbing shadow-md'
+                  : 'z-20 cursor-grab shadow-sm hover:shadow-md'
+              }`}
+            >
+              {!handlesClose && (
+                <div
+                  className={`pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded text-xs font-semibold whitespace-nowrap tabular-nums shadow-xs ${
+                    dragging === 'start'
+                      ? 'bg-primary-600 text-white'
+                      : 'bg-neutral-900 text-white'
+                  }`}
+                >
+                  {formatMonthDay(clampedStart)}
+                </div>
+              )}
+            </div>
+
+            {/* End Handle */}
+            <div
+              role="slider"
+              tabIndex={0}
+              aria-label="结束日期滑块"
+              aria-valuemin={0}
+              aria-valuemax={totalDays}
+              aria-valuenow={endIdx}
+              aria-valuetext={formatMonthDay(clampedEnd)}
+              data-slider-part="end"
+              onKeyDown={e => handleThumbKeyDown('end', e)}
+              style={{ left: `${endPct}%` }}
+              className={`absolute -translate-x-1/2 w-5 h-5 rounded-full bg-surface-raised border-2 border-primary-500 transition-all focus:outline-none focus-visible:ring-4 focus-visible:ring-primary-200 ${
+                dragging === 'end'
+                  ? 'scale-115 z-30 cursor-grabbing shadow-md'
+                  : 'z-20 cursor-grab shadow-sm hover:shadow-md'
+              }`}
+            >
+              {!handlesClose && (
+                <div
+                  className={`pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded text-xs font-semibold whitespace-nowrap tabular-nums shadow-xs ${
+                    dragging === 'end'
+                      ? 'bg-primary-600 text-white'
+                      : 'bg-neutral-900 text-white'
+                  }`}
+                >
+                  {formatMonthDay(clampedEnd)}
+                </div>
+              )}
+            </div>
           </div>
 
-          {/* End Handle */}
-          <div
-            role="slider"
-            tabIndex={0}
-            aria-label="结束日期滑块"
-            aria-valuemin={0}
-            aria-valuemax={totalDays}
-            aria-valuenow={endIdx}
-            aria-valuetext={formatMonthDay(clampedEnd)}
-            data-slider-part="end"
-            onKeyDown={e => handleThumbKeyDown('end', e)}
-            style={{ left: `${endPct}%` }}
-            className={`absolute -translate-x-1/2 w-5 h-5 rounded-full bg-surface-raised border-2 border-primary-500 transition-all focus:outline-none focus-visible:ring-4 focus-visible:ring-primary-200 ${
-              dragging === 'end'
-                ? 'scale-115 z-30 cursor-grabbing shadow-md'
-                : 'z-20 cursor-grab shadow-sm hover:shadow-md'
-            }`}
-          >
-            {!handlesClose && (
-              <div
-                className={`pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded text-xs font-semibold whitespace-nowrap tabular-nums shadow-xs ${
-                  dragging === 'end'
-                    ? 'bg-primary-600 text-white'
-                    : 'bg-neutral-900 text-white'
-                }`}
-              >
-                {formatMonthDay(clampedEnd)}
-              </div>
-            )}
+          {/* Bottom Ticks: 仅显示月和日 (MM-DD) */}
+          <div className="relative h-4 mt-1.5 text-xs text-ink-muted tabular-nums select-none">
+            {dayTicks.map((tick, i) => {
+              const isFirst = i === 0;
+              const isLast = i === dayTicks.length - 1;
+              const hideOnMobile = !isFirst && !isLast &&
+                (i !== Math.floor(dayTicks.length / 2) || tick.pct < 32 || tick.pct > 68);
+              const alignClass = isFirst
+                ? 'translate-x-0 text-ink-secondary'
+                : isLast
+                ? '-translate-x-full text-ink-secondary'
+                : '-translate-x-1/2 text-ink-muted';
+              return (
+                <span
+                  key={tick.idx}
+                  style={{ left: `${tick.pct}%` }}
+                  className={`absolute whitespace-nowrap ${alignClass} ${hideOnMobile ? 'hidden sm:block' : ''}`}
+                >
+                  {tick.label}
+                </span>
+              );
+            })}
           </div>
         </div>
-
-        {/* Bottom Ticks: 仅显示月和日 (MM-DD) */}
-        <div className="relative h-4 mt-1.5 text-xs text-ink-muted tabular-nums select-none">
-          {dayTicks.map((tick, i) => {
-            const isFirst = i === 0;
-            const isLast = i === dayTicks.length - 1;
-            const alignClass = isFirst
-              ? 'translate-x-0 text-ink-secondary'
-              : isLast
-              ? '-translate-x-full text-ink-secondary'
-              : '-translate-x-1/2 text-ink-muted';
-            return (
-              <span
-                key={tick.idx}
-                style={{ left: `${tick.pct}%` }}
-                className={`absolute whitespace-nowrap ${alignClass}`}
-              >
-                {tick.label}
-              </span>
-            );
-          })}
-        </div>
-      </div>
+      )}
     </div>
   );
 }

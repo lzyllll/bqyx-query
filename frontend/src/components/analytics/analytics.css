@@ -1,0 +1,46 @@
+.stats-banner,
+.stats-metric,
+.stats-chart {
+  border: 1px solid #eed4b1;
+  box-shadow: inset 0 1px #ffffffa6, 0 9px 22px -12px #88441455, 0 2px 3px #8844140a;
+}
+
+.stats-banner {
+  background:
+    radial-gradient(#af5b1721 1px, transparent 1.4px) right top / 14px 14px,
+    linear-gradient(110deg, #fff1ce, #ffe0a0 72%, #f9bf69);
+}
+
+.stats-metric {
+  position: relative;
+  border-radius: 26px 16px 16px;
+  background:
+    radial-gradient(ellipse 105px 95px at 105% 120%, #f0ac4140 64%, transparent 65% 73%, #d491392b 74% 75%, transparent 76%),
+    linear-gradient(125deg, #fffdf7, #fff1db);
+  padding: 1.15rem;
+  overflow-wrap: anywhere;
+}
+
+.stats-metric:first-child {
+  background-color: #ffdd8f;
+  background-blend-mode: normal, multiply;
+}
+
+.stats-chart {
+  position: relative;
+  min-width: 0;
+  padding: 1rem;
+  border-radius: 28px 20px 20px;
+  background: linear-gradient(145deg, #fffaf1, #fff0d8);
+}
+
+@media (width < 640px) {
+  .stats-metric, .stats-chart {
+    padding: .85rem .7rem;
+    border-radius: 18px;
+  }
+
+  .stats-metric > [aria-hidden] {
+    display: none;
+  }
+}

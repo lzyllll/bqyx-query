@@ -1,3 +1,4 @@
+import './leaderboard.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, Loader2 } from 'lucide-react';
 import {

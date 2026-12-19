@@ -121,6 +121,13 @@ export function fetchRankBoard(params: FetchRankParams, signal?: AbortSignal): P
   return fetchJson<RankBoardResponse>(`/api/rank?${sp.toString()}`, signal);
 }
 
+export function fetchChartUnionNames(ids: string, signal: AbortSignal) {
+  const params = new URLSearchParams({ ids });
+  return fetchJson<Array<{ unionId: number; name: string | null }>>(
+    `/api/charts/union-names?${params}`, signal
+  );
+}
+
 export function searchUnionsApi(q: string, limit = 15, signal?: AbortSignal): Promise<UnionSearchItem[]> {
   const sp = new URLSearchParams({ q, limit: String(limit) });
   return fetchJson<UnionSearchItem[]>(`/api/unions/search?${sp.toString()}`, signal);

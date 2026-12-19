@@ -1,164 +1,34 @@
-/**
- * Warm organic pop-art illustrations & hanging ribbon bookmark motifs
- * inspired by tactile fruit-tea card aesthetics:
- * - Asymmetric giant top-left curves + pop-out overflowing hero art
- * - Soft hanging bookmark ribbons on top-right card edges
- * - Pure flat Naive-UI pastel fills with warm espresso ink (#4A2E1B), zero gradients.
- */
 import type { ReactNode } from 'react';
 
-/** Pop-out hero illustration designed to rise above the top edge of the hero card */
 export function AnalyticsPopOutArt() {
   return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 210 140"
-      fill="none"
-      className="w-[160px] sm:w-[190px] h-auto shrink-0 select-none drop-shadow-[0_10px_14px_rgba(176,104,32,0.18)]"
-    >
-      {/* Soft cream-white halo behind pop-out bars */}
-      <circle cx="105" cy="84" r="50" fill="#FFF7E2" />
-
-      {/* Decorative citrus leaves peeking behind */}
-      <path
-        d="M 52 54 C 30 44, 24 22, 46 22 C 62 22, 64 42, 52 54 Z"
-        fill="#2AC284"
-        stroke="#4A2E1B"
-        strokeWidth="2.4"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M 39 30 Q 48 39 52 52"
-        stroke="#FFF7E2"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-      <path
-        d="M 156 50 C 176 38, 186 52, 174 66 C 164 76, 152 64, 156 50 Z"
-        fill="#2AC284"
-        stroke="#4A2E1B"
-        strokeWidth="2.4"
-        strokeLinejoin="round"
-      />
-
-      {/* Tall pop-out chart bars breaking through top */}
-      <rect
-        x="48"
-        y="66"
-        width="30"
-        height="58"
-        rx="10"
-        fill="#4EA8FF"
-        stroke="#4A2E1B"
-        strokeWidth="2.5"
-      />
-      <rect
-        x="86"
-        y="20"
-        width="34"
-        height="104"
-        rx="12"
-        fill="#FFA93A"
-        stroke="#4A2E1B"
-        strokeWidth="2.5"
-      />
-      {/* Creamy foam / highlight cap on tallest bar */}
-      <path
-        d="M 94 28 H 112"
-        stroke="#FFF7E2"
-        strokeWidth="4"
-        strokeLinecap="round"
-      />
-      <rect
-        x="128"
-        y="46"
-        width="30"
-        height="78"
-        rx="10"
-        fill="#F2637E"
-        stroke="#4A2E1B"
-        strokeWidth="2.5"
-      />
-
-      {/* Cute smiling little tangerine-mascot perched in front */}
-      <g>
-        <circle
-          cx="148"
-          cy="104"
-          r="21"
-          fill="#2AC284"
-          stroke="#4A2E1B"
-          strokeWidth="2.5"
-        />
-        {/* Leaf sprout on mascot head */}
-        <path
-          d="M 148 83 C 148 74, 158 72, 160 79 C 156 83, 151 83, 148 83 Z"
-          fill="#FFE066"
-          stroke="#4A2E1B"
-          strokeWidth="2"
-          strokeLinejoin="round"
-        />
-        {/* Eyes & happy smile */}
-        <circle cx="141" cy="102" r="2.3" fill="#4A2E1B" />
-        <circle cx="155" cy="102" r="2.3" fill="#4A2E1B" />
-        <circle cx="137" cy="106" r="2.6" fill="#FFB3C1" />
-        <circle cx="159" cy="106" r="2.6" fill="#FFB3C1" />
-        <path
-          d="M 143 108 Q 148 113 153 108"
-          stroke="#4A2E1B"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-        />
+    <svg aria-hidden="true" viewBox="0 0 270 150" className="w-40 lg:w-60 shrink-0 drop-shadow-sm">
+      <circle cx="142" cy="75" r="71" fill="#FFF3C9" />
+      <g stroke="#713D20" strokeWidth="3.5" strokeLinejoin="round" strokeLinecap="round">
+        <g transform="rotate(-10 128 80)">
+          <rect x="66" y="15" width="115" height="124" rx="12" fill="#C97B3B" />
+          <rect x="75" y="23" width="97" height="106" rx="6" fill="#FFFEF4" />
+          <rect x="102" y="9" width="44" height="21" rx="6" fill="#FFBB42" />
+          <path d="M116 19h16M90 46h48M90 56h25" />
+          <rect x="91" y="88" width="12" height="24" rx="2" fill="#FFD780" />
+          <rect x="113" y="73" width="12" height="39" rx="2" fill="#F19043" />
+          <rect x="135" y="60" width="12" height="52" rx="2" fill="#D06033" />
+          <path d="M86 112h71" />
+        </g>
+        <path d="m198 96 32 29q8 9-3 15l-8-2-32-33" fill="#C57936" />
+        <circle cx="173" cy="80" r="37" fill="#FFBF48" />
+        <circle cx="173" cy="80" r="28" fill="#FFF0C9" />
+        <path d="m153 88 12-13 11 8 15-18m-10 1 10-1-1 10" fill="none" stroke="#A94B22" strokeWidth="5" />
+        <path d="M35 33q2 12 13 14-11 2-13 14-2-12-13-14 11-2 13-14ZM225 19q2 9 10 11-8 2-10 11-2-9-10-11 8-2 10-11Z" fill="#FFBF48" strokeWidth="2.5" />
+        <path d="m36 98 12-4m-5 20 11-9m166-40 14-8m-12 20 18-1" stroke="#C57936" />
       </g>
-
-      {/* Mini half-orange data badge on bottom-left */}
-      <g>
-        <circle
-          cx="46"
-          cy="112"
-          r="15"
-          fill="#FF9F38"
-          stroke="#4A2E1B"
-          strokeWidth="2.4"
-        />
-        <circle cx="46" cy="112" r="10.5" fill="#FFF3D1" />
-        <path
-          d="M 46 112 L 46 102 A 10 10 0 0 1 55 115 Z"
-          fill="#F2637E"
-        />
-        <path
-          d="M 46 112 L 55 115 A 10 10 0 0 1 37 115 Z"
-          fill="#FFA93A"
-        />
-      </g>
-
-      {/* Playful 4-point sparkle stars */}
-      <path
-        d="M 72 16 L 74.5 22 L 80.5 24.5 L 74.5 27 L 72 33 L 69.5 27 L 63.5 24.5 L 69.5 22 Z"
-        fill="#FFE066"
-        stroke="#4A2E1B"
-        strokeWidth="1.8"
-        strokeLinejoin="round"
-      />
-      <circle cx="144" cy="24" r="4.5" fill="#4EA8FF" stroke="#4A2E1B" strokeWidth="2" />
     </svg>
   );
 }
 
-/** Reference-inspired top-right hanging bookmark ribbon tab */
-export function HangingBookmark({
-  bgClass,
-  textClass,
-  children,
-}: {
-  bgClass: string;
-  textClass: string;
-  children: ReactNode;
-}) {
+export function HangingBookmark({ children }: { children: ReactNode }) {
   return (
-    <div
-      className={`absolute top-0 right-4 sm:right-5 px-2.5 pt-2.5 pb-3 rounded-b-2xl shadow-[0_6px_14px_-6px_rgba(120,70,25,0.28)] flex flex-col items-center justify-center gap-0.5 select-none ${bgClass} ${textClass}`}
-    >
+    <div aria-hidden="true" className="absolute top-0 right-4 px-2.5 pt-3 pb-3.5 rounded-b-xl shadow-sm bg-[#FFDC91] text-[#80421D]">
       {children}
     </div>
   );

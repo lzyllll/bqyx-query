@@ -1,0 +1,73 @@
+.trends {
+  --color-primary-100: #ffedc3;
+  --color-primary-200: #ffdb98;
+  --color-primary-300: #e7af5c;
+  --color-primary-400: #e49a32;
+  --color-primary-500: #955022;
+  --color-primary-600: #793c18;
+  --color-primary-700: #683619;
+  --color-success-100: #fff1d1;
+  --color-success-500: #c6752b;
+  --color-success-600: #9a4b1c;
+  --color-success-700: #723b19;
+  --color-surface: #fff3df;
+  --color-surface-sunken: #ffe7bd;
+  --color-border: #f1dec5;
+  --color-border-strong: #e7ccac;
+  --color-ink: #492b19;
+  --color-ink-secondary: #623b21;
+  --color-ink-muted: #805b41;
+  accent-color: var(--color-primary-500);
+}
+
+.trend-panel {
+  border: 1px solid var(--color-border-strong);
+  border-radius: 30px 22px 22px;
+  box-shadow: 0 2px 3px #8545180d, 0 12px 24px -12px #85451840;
+  overflow: hidden;
+}
+
+.trend-header {
+  background: url("./flight.svg") right bottom / auto 100% no-repeat,
+    linear-gradient(105deg, #fff2d3, #ffcf7d);
+}
+
+.trend-standard {
+  background-image: radial-gradient(#c177262b 1px, transparent 1.5px),
+    linear-gradient(105deg, #fffef9 50%, #fff2df);
+  background-size: 12px 12px, cover;
+  box-shadow: var(--tw-ring-shadow, 0 0 #0000), 0 4px 8px -5px #944e1633;
+}
+
+.trend-standard[aria-pressed="true"] {
+  --color-ink: #fff;
+  --color-ink-muted: #fff5e9;
+  background-image: radial-gradient(#ffdfb326 1px, transparent 1.5px),
+    linear-gradient(105deg, #9d411d, #ad4c23 53%, #d87245 90%);
+  box-shadow: var(--tw-ring-shadow, 0 0 #0000), 0 5px 12px -5px #944e164f;
+}
+
+.trends :is(input, select) {
+  min-width: 0;
+}
+
+@media (width < 768px) {
+  .trend-header {
+    background-image: linear-gradient(90deg, #fff2d3 12%, #fff2d3cc 42%, transparent 74%),
+      url("./flight.svg"), linear-gradient(105deg, #fff2d3, #ffcf7d);
+    background-size: cover, auto 100%, cover;
+    background-position: center, right -32px bottom, center;
+  }
+  .trends .trend-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+  .trend-actions button {
+    justify-content: center;
+  }
+  .trend-actions button:last-child {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+}

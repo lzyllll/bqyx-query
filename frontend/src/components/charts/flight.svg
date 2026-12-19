@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 130" fill="none">
+  <defs>
+    <linearGradient id="fade">
+      <stop stop-color="white" stop-opacity="0"/>
+      <stop offset=".45" stop-color="white"/>
+    </linearGradient>
+    <mask id="edge"><rect width="580" height="130" fill="url(#fade)"/></mask>
+    <pattern id="grid" width="19" height="19" patternUnits="userSpaceOnUse">
+      <path d="M19 0H0V19" stroke="#AC621F" stroke-opacity=".18"/>
+    </pattern>
+  </defs>
+  <g mask="url(#edge)">
+    <path fill="url(#grid)" d="M0 0h580v130H0z"/>
+    <circle cx="452" cy="91" r="78" fill="#FFEEB6"/>
+    <circle cx="452" cy="91" r="64" fill="#FFFAE4"/>
+    <path d="M0 130 143 88 193 99 280 56 350 99 413 66 478 99 563 43 580 55V130Z" fill="#F6BC62"/>
+    <path d="m280 56-37 39 27-11 9 5 9-15 24 2Z" fill="#FFE1A5"/>
+    <path d="M85 130 227 94 294 111 367 78 422 114 512 68 580 107V130Z" fill="#DB873E"/>
+    <path d="m512 68-38 43 37-21 20 15-7-19 35 9Z" fill="#F9BE69"/>
+    <path d="M206 130 310 111 357 121 406 99 475 121 539 98 580 77V130Z" fill="#A75228"/>
+    <path d="M46 85C194-22 236 96 327 54S311 3 339 52Q361 86 432 51" stroke="#87421E" stroke-width="3" stroke-dasharray="6 7" stroke-linecap="round"/>
+    <g stroke="#6B351A" stroke-width="3.5" stroke-linejoin="round">
+      <path d="m413 36 90-22-38 66-13-24-14 9 1-19Z" fill="#FFFDF3"/>
+      <path d="m439 46 64-32-51 42-14 9Z" fill="#FFBE45"/>
+      <path d="m452 56 51-42-38 66Z" fill="#FFDC86"/>
+    </g>
+    <path d="M267 11q1 12 12 13-11 2-12 14-2-12-12-14 10-1 12-13ZM538 21q1 9 9 10-8 2-9 10-1-8-9-10 8-1 9-10Z" fill="#A25420"/>
+  </g>
+</svg>

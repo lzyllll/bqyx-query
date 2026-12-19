@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="120" viewBox="0 0 440 120">
+  <defs>
+    <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1.35" fill="#ac591c" opacity=".24"/>
+    </pattern>
+    <linearGradient id="fade">
+      <stop stop-color="white" stop-opacity="0"/>
+      <stop offset="1" stop-color="white"/>
+    </linearGradient>
+    <mask id="edge"><rect width="440" height="120" fill="url(#fade)"/></mask>
+    <path id="spark" d="M0-11Q1-1 9 0Q1 1 0 11Q-1 1-9 0Q-1-1 0-11"/>
+  </defs>
+  <g mask="url(#edge)">
+    <path d="M0 120Q96 12 208 53T440 5V120Z" fill="#ffbf47" opacity=".18"/>
+    <path d="M80 120Q220 14 327 39T440 0V120Z" fill="url(#dots)"/>
+    <path d="M30 120Q130 35 231 75T440 15" fill="none" stroke="#cd7b25" stroke-opacity=".24" stroke-width="1.5"/>
+    <g fill="#c6721a" opacity=".5">
+      <use href="#spark" x="251" y="29"/>
+      <use href="#spark" transform="translate(276 18) scale(.55)"/>
+      <use href="#spark" transform="translate(338 72) scale(.75)"/>
+      <use href="#spark" transform="translate(168 83) scale(.6)"/>
+    </g>
+  </g>
+</svg>

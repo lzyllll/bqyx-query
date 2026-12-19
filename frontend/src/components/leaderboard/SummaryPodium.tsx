@@ -15,7 +15,7 @@ export function SummaryPodium({ summary, onSelectUnion }: SummaryPodiumProps) {
   }
 
   return (
-    <section className="rounded-tl-[28px] rounded-tr-[18px] rounded-b-[18px] bg-[#FFF4E0] shadow-[0_8px_20px_-12px_rgba(186,112,32,0.22)] px-5 py-3 flex flex-wrap items-center gap-3 text-xs tabular-nums">
+    <section className="rounded-tl-[28px] rounded-tr-[18px] rounded-b-[18px] bg-[#FFF4E0] leaderboard-trim leaderboard-panel px-5 py-3 flex flex-wrap items-center gap-3 text-xs tabular-nums">
       {summary.biggestRiser && (
         <button
           type="button"

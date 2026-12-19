@@ -16,12 +16,12 @@ import {
   Smartphone,
   Snowflake,
   Sparkles,
-  Star,
   TrendingUp,
   Users,
 } from 'lucide-react';
 import { fetchAnalyticsOverview } from '../../api/client';
 import type { AnalyticsOverviewResponse } from '../../types/api';
+import './analytics.css';
 import { TopWaveNotch } from '../AmbientMilkTeaBg';
 import { AnalyticsPopOutArt, HangingBookmark } from './AnalyticsHeroArt';
 
@@ -38,27 +38,27 @@ const RANGE_OPTIONS: Array<{ days: number; label: string }> = [
 ];
 
 const CATEGORY_COLORS: Record<string, string> = {
-  排行榜查询: '#18A058',
-  趋势图分析: '#2080F0',
-  军团探索: '#F0A020',
-  互动工具: '#D03050',
-  数据导出: '#8B5CF6',
+  排行榜查询: '#AF5024',
+  趋势图分析: '#EE9A36',
+  军团探索: '#68371F',
+  互动工具: '#CC6755',
+  数据导出: '#9C7290',
   其他功能: '#7D5A44',
 };
 
 const CATEGORY_BADGE_CLASS: Record<string, string> = {
-  排行榜查询: 'bg-[#DFF5E8] text-[#146C43]',
-  趋势图分析: 'bg-[#E1F0FF] text-[#145CA8]',
+  排行榜查询: 'bg-[#FFE6A7] text-[#76411B]',
+  趋势图分析: 'bg-[#F5E4CE] text-[#76411B]',
   军团探索: 'bg-[#FFF0CC] text-[#8F5300]',
-  互动工具: 'bg-[#FFE2EA] text-[#A61E4D]',
-  数据导出: 'bg-[#EFE6FF] text-[#6B21A8]',
+  互动工具: 'bg-[#FFE2D6] text-[#92361E]',
+  数据导出: 'bg-[#F3E6E8] text-[#76411B]',
 };
 
 const KEYWORD_PILL_STYLES = [
-  'bg-[#FFE2EA] text-[#9E2448]',
-  'bg-[#DFF5E8] text-[#146C43]',
+  'bg-[#FFE2D6] text-[#92361E]',
+  'bg-[#FFE6A7] text-[#76411B]',
   'bg-[#FFF0CC] text-[#8F5300]',
-  'bg-[#E1F0FF] text-[#145CA8]',
+  'bg-[#F5E4CE] text-[#76411B]',
 ];
 
 const MEDAL_BADGE_STYLES = [
@@ -153,12 +153,12 @@ export function AnalyticsPage({ active, onOpenUnionDetail }: AnalyticsPageProps)
       },
       legend: {
         top: 0,
-        right: 4,
+        left: 'center',
         itemWidth: 12,
         itemHeight: 8,
         textStyle: { color: '#7D5A44', fontSize: 12 },
       },
-      grid: { left: 40, right: 36, top: 36, bottom: 26 },
+      grid: { left: 40, right: 36, top: 55, bottom: 26 },
       xAxis: {
         type: 'category',
         data: dates,
@@ -188,7 +188,7 @@ export function AnalyticsPage({ active, onOpenUnionDetail }: AnalyticsPageProps)
           name: '查询 / 操作次数',
           type: 'bar',
           barMaxWidth: 22,
-          itemStyle: { color: '#24B47E', borderRadius: [6, 6, 0, 0] },
+          itemStyle: { color: '#F3AE4B', borderRadius: [6, 6, 0, 0] },
           data: events,
         },
         {
@@ -197,8 +197,8 @@ export function AnalyticsPage({ active, onOpenUnionDetail }: AnalyticsPageProps)
           yAxisIndex: 1,
           smooth: true,
           symbolSize: 7,
-          lineStyle: { color: '#F59E0B', width: 2.6 },
-          itemStyle: { color: '#F59E0B', borderColor: '#FFFFFF', borderWidth: 1.5 },
+          lineStyle: { color: '#793A1E', width: 2.6 },
+          itemStyle: { color: '#793A1E', borderColor: '#FFFFFF', borderWidth: 1.5 },
           data: visitors,
         },
       ],
@@ -230,7 +230,7 @@ export function AnalyticsPage({ active, onOpenUnionDetail }: AnalyticsPageProps)
         text: data.kpi.totalEvents.toLocaleString(),
         subtext: '总计次数',
         left: 'center',
-        top: '34%',
+        top: '30%',
         textStyle: { fontSize: 20, fontWeight: 700, color: '#4A2E1B' },
         subtextStyle: { fontSize: 11, color: '#8C6B53' },
       },
@@ -244,8 +244,8 @@ export function AnalyticsPage({ active, onOpenUnionDetail }: AnalyticsPageProps)
       series: [
         {
           type: 'pie',
-          radius: ['50%', '74%'],
-          center: ['50%', '43%'],
+          radius: ['50%', '71%'],
+          center: ['50%', '40%'],
           avoidLabelOverlap: true,
           itemStyle: { borderColor: '#FFFFFF', borderWidth: 2.5, borderRadius: 6 },
           label: { show: false },
@@ -305,7 +305,7 @@ export function AnalyticsPage({ active, onOpenUnionDetail }: AnalyticsPageProps)
           data: top10.map(f => ({
             value: f.events,
             itemStyle: {
-              color: CATEGORY_COLORS[f.category] || '#18A058',
+              color: CATEGORY_COLORS[f.category] || '#AF5024',
               borderRadius: [0, 6, 6, 0],
             },
           })),
@@ -341,7 +341,7 @@ export function AnalyticsPage({ active, onOpenUnionDetail }: AnalyticsPageProps)
         type: 'category',
         data: data.hourlyDistribution.map(h => `${String(h.hour).padStart(2, '0')}时`),
         axisLine: { lineStyle: { color: '#F0DFC8' } },
-        axisLabel: { color: '#8C6B53', fontSize: 10, interval: 1 },
+        axisLabel: { color: '#8C6B53', fontSize: 10, hideOverlap: true },
       },
       yAxis: {
         type: 'value',
@@ -356,7 +356,7 @@ export function AnalyticsPage({ active, onOpenUnionDetail }: AnalyticsPageProps)
           data: data.hourlyDistribution.map(h => ({
             value: h.events,
             itemStyle: {
-              color: maxVal > 0 && h.events === maxVal ? '#E05A47' : '#FFA93A',
+              color: maxVal > 0 && h.events === maxVal ? '#953D1C' : '#FFA93A',
               borderRadius: [6, 6, 0, 0],
             },
           })),
@@ -381,85 +381,54 @@ export function AnalyticsPage({ active, onOpenUnionDetail }: AnalyticsPageProps)
       : 0;
 
   return (
-    <div className="space-y-7 pb-14 pt-3">
-      {/* 0. 致敬参考图：左上大弧角奶油芒黄主卡 + 破框探出插画 + 右上暖橘星星挂签 */}
-      <section className="relative mt-4 sm:mt-6 rounded-tl-[56px] rounded-tr-[28px] rounded-b-[28px] bg-[#FFE6A8] shadow-[0_14px_32px_-14px_rgba(186,112,32,0.28)] px-6 py-6 sm:px-8 sm:py-7">
-        {/* 右上角暖橘书签挂签（参考图同款星标挂带） */}
-        <HangingBookmark bgClass="bg-[#FFBC6B]" textClass="text-[#7A3F0B]">
-          <Star className="w-4 h-4 fill-[#FFF5DF] text-[#7A3F0B]" />
-          <span className="text-[10px] font-bold tracking-tight tabular-nums">
-            {data ? `${data.kpi.activeFeaturesCount}/${data.kpi.totalCatalogFeatures}` : '22项'}
-          </span>
-        </HangingBookmark>
-
-        <div className="flex flex-col md:flex-row items-center gap-6 pr-10 sm:pr-14">
-          {/* 向上破框探出的活力插画（类似参考图探出卡片的多肉橘甘露） */}
-          <div className="-mt-12 sm:-mt-14 md:-my-10 md:-ml-2 shrink-0">
-            <AnalyticsPopOutArt />
-          </div>
-
-          <div className="flex-1 space-y-3 text-center md:text-left">
-            <h2 className="text-2xl sm:text-[26px] font-extrabold tracking-tight text-[#4A2E1B]">
+    <div className="space-y-4 sm:space-y-5 pb-14">
+      <section className="stats-banner relative flex items-center justify-between gap-3 rounded-[26px] sm:rounded-tl-[48px] px-4 py-5 sm:px-8">
+        <div className="space-y-3">
+          <div className="flex items-center gap-x-4 gap-y-1 flex-wrap">
+            <h2 className="text-2xl sm:text-[28px] font-extrabold tracking-tight text-[#4A2E1B]">
               功能使用统计
             </h2>
-
-            {/* 参考图同款双色粉/绿柔和贴纸胶囊（类似「可做热饮」「低卡路里」） */}
-            <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FFE4E8] text-[#B03A48] text-xs font-semibold">
-                <Flame className="w-3.5 h-3.5" />
-                实时自动埋点
+            {data && (
+              <span className="inline-flex items-center gap-1.5 text-xs text-[#785029] tabular-nums">
+                <Clock size={14} />更新于 {data.generatedAt}
               </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#E3F1D8] text-[#3F6E2A] text-xs font-semibold">
-                <Sparkles className="w-3.5 h-3.5" />
-                热门与冷门一目了然
-              </span>
-              {data && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FFF7E2] text-[#7D5A44] text-xs font-medium tabular-nums">
-                  <Clock className="w-3 h-3" />
-                  {data.generatedAt}
-                </span>
-              )}
+            )}
+          </div>
+          <div className="flex items-center flex-wrap gap-2.5">
+            <div className="inline-flex rounded-full bg-[#FFFAEB] p-1 shadow-inner">
+              {RANGE_OPTIONS.map(opt => (
+                <button
+                  key={opt.days}
+                  type="button"
+                  aria-pressed={days === opt.days}
+                  onClick={() => setDays(opt.days)}
+                  className={`px-2 sm:px-4 py-2 rounded-full text-xs font-bold transition cursor-pointer ${
+                    days === opt.days
+                      ? 'bg-[#80421D] text-white shadow-sm'
+                      : 'text-[#754B2E] hover:bg-[#FFE8B6]'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
             </div>
-
-            <p className="text-xs sm:text-sm text-[#6E4B32] leading-relaxed max-w-2xl">
-              追踪全站排行榜周期偏好、趋势图分析、军团搜索与互动工具点击，帮你直观判断哪些功能最受欢迎、哪些低频入口可以精简。
-            </p>
-
-            {/* 时间范围胶囊切换 + 暖橘刷新按钮 */}
-            <div className="pt-1 flex flex-wrap items-center justify-center md:justify-start gap-2.5">
-              <div className="inline-flex items-center rounded-full bg-[#FFF7E4] p-1 shadow-[inset_0_1px_2px_rgba(120,70,20,0.08)]">
-                {RANGE_OPTIONS.map(opt => (
-                  <button
-                    key={opt.days}
-                    type="button"
-                    onClick={() => setDays(opt.days)}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
-                      days === opt.days
-                        ? 'bg-[#F08C2E] text-white shadow-[0_4px_10px_-3px_rgba(240,140,46,0.55)]'
-                        : 'text-[#7D5A44] hover:text-[#4A2E1B]'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => void loadData(days)}
-                disabled={loading}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold bg-white text-[#8C4A14] shadow-[0_4px_12px_-4px_rgba(160,90,20,0.25)] hover:bg-[#FFFBF2] transition cursor-pointer disabled:opacity-50"
-              >
-                <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-                <span>刷新</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              aria-label="刷新统计"
+              onClick={() => void loadData(days)}
+              disabled={loading}
+              className="absolute top-4 right-4 sm:static inline-flex items-center gap-1.5 p-2.5 sm:px-4 rounded-full text-xs font-bold bg-white text-[#80421D] shadow-sm hover:bg-[#FFFBF2] transition cursor-pointer disabled:opacity-50"
+            >
+              <RefreshCw className={`size-4 ${loading ? 'animate-spin' : ''}`} />
+              <span className="hidden sm:inline">刷新</span>
+            </button>
           </div>
         </div>
+        <div className="hidden md:block"><AnalyticsPopOutArt /></div>
       </section>
 
       {error && (
-        <div className="rounded-2xl bg-[#FFE2EA] border-l-4 border-[#D03050] px-4 py-3 flex items-center gap-2.5 text-sm text-[#9E2448]">
+        <div className="rounded-2xl bg-[#FFE2D6] border-l-4 border-[#CC6755] px-4 py-3 flex items-center gap-2.5 text-sm text-[#92361E]">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -472,26 +441,26 @@ export function AnalyticsPage({ active, onOpenUnionDetail }: AnalyticsPageProps)
         </div>
       ) : data ? (
         <>
-          {/* 1. 四宫格「不对称大弧角 + 暖彩纯底 + 右上挂签」KPI 卡片 */}
+
           <section className="space-y-3">
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-              {/* 卡片 1：奶油芒黄 */}
-              <div className="relative rounded-tl-[40px] rounded-tr-[20px] rounded-b-[20px] bg-[#FFEBC2] shadow-[0_10px_24px_-12px_rgba(186,112,32,0.26)] px-5 pt-5 pb-4 overflow-hidden">
-                <HangingBookmark bgClass="bg-[#FFBD6B]" textClass="text-[#6B3708]">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+
+              <div className="stats-metric">
+                <HangingBookmark>
                   <TrendingUp className="w-3.5 h-3.5" />
                 </HangingBookmark>
-                <div className="pr-10">
-                  <div className="text-xs font-bold text-[#7D5128]">总查询 / 操作次数</div>
-                  <div className="mt-2.5 flex items-baseline gap-2">
-                    <span className="text-2xl sm:text-3xl font-extrabold text-[#4A2E1B] tabular-nums">
+                <div className="space-y-2">
+                  <div className="text-xs font-bold text-[#7D5128]">查询与操作总次数</div>
+                  <div className="flex flex-wrap items-baseline gap-1.5">
+                    <span className="text-xl sm:text-3xl font-extrabold text-[#4A2E1B] tabular-nums">
                       {data.kpi.totalEvents.toLocaleString()}
                     </span>
                     {data.kpi.growthPct !== null && (
                       <span
                         className={`text-[11px] font-bold px-2 py-0.5 rounded-full tabular-nums ${
                           data.kpi.growthPct >= 0
-                            ? 'bg-[#E3F1D8] text-[#356820]'
-                            : 'bg-[#FFE2EA] text-[#A61E4D]'
+                            ? 'bg-[#FFE6A7] text-[#76411B]'
+                            : 'bg-[#FFE2D6] text-[#92361E]'
                         }`}
                       >
                         {data.kpi.growthPct >= 0 ? '+' : ''}
@@ -499,23 +468,23 @@ export function AnalyticsPage({ active, onOpenUnionDetail }: AnalyticsPageProps)
                       </span>
                     )}
                   </div>
-                  <div className="mt-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FFF8E8] text-[11px] font-semibold text-[#7D5128] tabular-nums">
-                    今日活跃 <b className="text-[#D96E24]">{data.kpi.todayEvents}</b> 次
+                  <div className="inline-flex flex-wrap items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FFF8E8] text-[11px] font-semibold text-[#7D5128] tabular-nums">
+                    今日操作 <b className="text-[#D96E24]">{data.kpi.todayEvents}</b> 次
                   </div>
                 </div>
               </div>
 
-              {/* 卡片 2：薄荷奶绿 */}
-              <div className="relative rounded-tl-[40px] rounded-tr-[20px] rounded-b-[20px] bg-[#DCF4E6] shadow-[0_10px_24px_-12px_rgba(24,130,80,0.22)] px-5 pt-5 pb-4 overflow-hidden">
-                <HangingBookmark bgClass="bg-[#8ADBB0]" textClass="text-[#0E5935]">
+
+              <div className="stats-metric">
+                <HangingBookmark>
                   <Users className="w-3.5 h-3.5" />
                 </HangingBookmark>
-                <div className="pr-10">
-                  <div className="text-xs font-bold text-[#1D6B45]">估算独立访客 (UV)</div>
-                  <div className="mt-2.5 text-2xl sm:text-3xl font-extrabold text-[#1E3F2E] tabular-nums">
+                <div className="space-y-2">
+                  <div className="text-xs font-bold text-[#76411B]">独立访客（估算）</div>
+                  <div className="text-xl sm:text-3xl font-extrabold text-[#4A2E1B] tabular-nums">
                     {data.kpi.uniqueVisitors.toLocaleString()}
                   </div>
-                  <div className="mt-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F2FCF6] text-[11px] font-semibold text-[#1D6B45] tabular-nums">
+                  <div className="inline-flex flex-wrap items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FFF6E6] text-[11px] font-semibold text-[#76411B] tabular-nums">
                     人均{' '}
                     <b>
                       {data.kpi.uniqueVisitors > 0
@@ -527,136 +496,129 @@ export function AnalyticsPage({ active, onOpenUnionDetail }: AnalyticsPageProps)
                 </div>
               </div>
 
-              {/* 卡片 3：草莓奶昔粉 */}
-              <div className="relative rounded-tl-[40px] rounded-tr-[20px] rounded-b-[20px] bg-[#FFE1E9] shadow-[0_10px_24px_-12px_rgba(208,48,80,0.22)] px-5 pt-5 pb-4 overflow-hidden">
-                <HangingBookmark bgClass="bg-[#FA9BB1]" textClass="text-[#871B37]">
+
+              <div className="stats-metric">
+                <HangingBookmark>
                   <Layers className="w-3.5 h-3.5" />
                 </HangingBookmark>
-                <div className="pr-10">
-                  <div className="text-xs font-bold text-[#942947]">功能启用覆盖率</div>
-                  <div className="mt-2.5 flex items-baseline gap-1 tabular-nums">
-                    <span className="text-2xl sm:text-3xl font-extrabold text-[#4E1B2B]">
+                <div className="space-y-2">
+                  <div className="text-xs font-bold text-[#76411B]">已使用功能</div>
+                  <div className="flex items-baseline gap-1 tabular-nums">
+                    <span className="text-xl sm:text-3xl font-extrabold text-[#4A2E1B]">
                       {data.kpi.activeFeaturesCount}
                     </span>
-                    <span className="text-xs font-bold text-[#A33654]">
+                    <span className="text-xs font-bold text-[#79533B]">
                       / {data.kpi.totalCatalogFeatures} 项
                     </span>
                   </div>
-                  <div className="mt-2.5 space-y-1">
-                    <div className="h-2 w-full rounded-full bg-[#FFF4F7] overflow-hidden">
+                  <div className="space-y-1">
+                    <div className="h-2 w-full rounded-full bg-[#FFF6E6] overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-[#E65578] transition-all duration-300"
-                        style={{ width: `${Math.max(5, coveragePct)}%` }}
+                        className="h-full rounded-full bg-[#C45B29] transition-all duration-300"
+                        style={{ width: `${coveragePct}%` }}
                       />
                     </div>
-                    <div className="text-[11px] font-semibold text-[#942947] tabular-nums">
-                      已启用 {coveragePct}%
+                    <div className="text-[11px] font-semibold text-[#76411B] tabular-nums">
+                      覆盖率 {coveragePct}%
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* 卡片 4：晴空奶蓝 */}
-              <div className="relative rounded-tl-[40px] rounded-tr-[20px] rounded-b-[20px] bg-[#DCEEFF] shadow-[0_10px_24px_-12px_rgba(32,128,240,0.22)] px-5 pt-5 pb-4 overflow-hidden">
-                <HangingBookmark bgClass="bg-[#8EC5FF]" textClass="text-[#114A8A]">
+
+              <div className="stats-metric">
+                <HangingBookmark>
                   <Gauge className="w-3.5 h-3.5" />
                 </HangingBookmark>
-                <div className="pr-10">
-                  <div className="text-xs font-bold text-[#1D5B9E]">平均响应 / 移动端</div>
-                  <div className="mt-2.5 flex items-baseline gap-1 tabular-nums">
-                    <span className="text-2xl sm:text-3xl font-extrabold text-[#163659]">
+                <div className="space-y-2">
+                  <div className="text-xs font-bold text-[#76411B]">平均响应时间</div>
+                  <div className="flex items-baseline gap-1 tabular-nums">
+                    <span className="text-xl sm:text-3xl font-extrabold text-[#4A2E1B]">
                       {data.kpi.avgDurationMs}
                     </span>
-                    <span className="text-xs font-bold text-[#256AB5]">ms</span>
+                    <span className="text-xs font-bold text-[#79533B]">ms</span>
                   </div>
-                  <div className="mt-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F2F8FF] text-[11px] font-semibold text-[#1D5B9E] tabular-nums">
+                  <div className="inline-flex flex-wrap items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FFF6E6] text-[11px] font-semibold text-[#76411B] tabular-nums">
                     手机端占比 <b>{data.kpi.mobileRatio}%</b>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* 参考图同款极简药丸轮播装饰点 */}
-            <div className="flex items-center justify-center gap-1.5 pt-1" aria-hidden="true">
-              <span className="w-2.5 h-1.5 rounded-full bg-[#F5CFA0]" />
-              <span className="w-7 h-1.5 rounded-full bg-[#F08C2E]" />
-              <span className="w-2.5 h-1.5 rounded-full bg-[#F5CFA0]" />
-              <span className="w-1.5 h-1.5 rounded-full bg-[#F8DFBF]" />
-            </div>
           </section>
 
-          {/* 2. 第一排可视化图表：柔和彩框包圆润奶白画布 + 挂签 */}
+
           <section className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-            <div className="relative lg:col-span-2 rounded-tl-[42px] rounded-tr-[24px] rounded-b-[24px] bg-[#DFF4E8] p-3.5 sm:p-4 shadow-[0_12px_28px_-14px_rgba(24,130,80,0.2)] overflow-hidden">
-              <HangingBookmark bgClass="bg-[#8ADBB0]" textClass="text-[#0E5935]">
+            <div className="lg:col-span-2 stats-chart">
+              <HangingBookmark>
                 <Activity className="w-3.5 h-3.5" />
               </HangingBookmark>
               <div className="px-2 pb-3 pr-12">
-                <h3 className="text-sm font-extrabold text-[#1E3F2E]">每日使用趋势</h3>
-                <p className="text-xs text-[#2D6E4C] mt-0.5">
-                  柱状为当日总操作次数，折线为独立访客数
+                <h3 className="text-sm font-extrabold text-[#4A2E1B]">每日使用趋势</h3>
+                <p className="text-xs text-[#79533B] mt-0.5">
+                  柱形表示操作次数，折线表示访客数
                 </p>
               </div>
-              <div className="rounded-[20px] bg-white/95 p-3 sm:p-4">
+              <div className="rounded-[20px] bg-white/95 p-1.5 sm:p-3">
                 <div ref={dailyRef} className="w-full h-64" />
               </div>
             </div>
 
-            <div className="relative rounded-tl-[42px] rounded-tr-[24px] rounded-b-[24px] bg-[#FFEBC2] p-3.5 sm:p-4 shadow-[0_12px_28px_-14px_rgba(186,112,32,0.22)] overflow-hidden">
-              <HangingBookmark bgClass="bg-[#FFBD6B]" textClass="text-[#6B3708]">
+            <div className="stats-chart">
+              <HangingBookmark>
                 <PieChart className="w-3.5 h-3.5" />
               </HangingBookmark>
               <div className="px-2 pb-3 pr-12">
-                <h3 className="text-sm font-extrabold text-[#4A2E1B]">五大模块占比</h3>
-                <p className="text-xs text-[#7D5A44] mt-0.5">用户精力主要花在哪一块</p>
+                <h3 className="text-sm font-extrabold text-[#4A2E1B]">模块使用占比</h3>
+                <p className="text-xs text-[#7D5A44] mt-0.5">各模块操作次数占总次数的比例</p>
               </div>
-              <div className="rounded-[20px] bg-white/95 p-3 sm:p-4">
+              <div className="rounded-[20px] bg-white/95 p-1.5 sm:p-3">
                 <div ref={categoryRef} className="w-full h-64" />
               </div>
             </div>
           </section>
 
-          {/* 3. 第二排可视化图表：Top 10 功能热度（草莓粉） + 24小时活跃（晴空蓝） */}
+
           <section className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <div className="relative rounded-tl-[42px] rounded-tr-[24px] rounded-b-[24px] bg-[#FFE3EB] p-3.5 sm:p-4 shadow-[0_12px_28px_-14px_rgba(208,48,80,0.2)] overflow-hidden">
-              <HangingBookmark bgClass="bg-[#FA9BB1]" textClass="text-[#871B37]">
+            <div className="stats-chart">
+              <HangingBookmark>
                 <Flame className="w-3.5 h-3.5" />
               </HangingBookmark>
               <div className="px-2 pb-3 pr-12">
-                <h3 className="text-sm font-extrabold text-[#4E1B2B]">最受欢迎功能排行 (Top 10)</h3>
-                <p className="text-xs text-[#942947] mt-0.5">
-                  按模块配色，悬停可同时查看使用人数 (UV)
+                <h3 className="text-sm font-extrabold text-[#4A2E1B]">热门功能 TOP 10</h3>
+                <p className="text-xs text-[#76411B] mt-0.5">
+                  按操作次数排序，颜色对应所属模块
                 </p>
               </div>
-              <div className="rounded-[20px] bg-white/95 p-3 sm:p-4">
+              <div className="rounded-[20px] bg-white/95 p-1.5 sm:p-3">
                 <div ref={topFeatureRef} className="w-full h-72" />
               </div>
             </div>
 
-            <div className="relative rounded-tl-[42px] rounded-tr-[24px] rounded-b-[24px] bg-[#DFEEFF] p-3.5 sm:p-4 shadow-[0_12px_28px_-14px_rgba(32,128,240,0.2)] overflow-hidden">
-              <HangingBookmark bgClass="bg-[#8EC5FF]" textClass="text-[#114A8A]">
+            <div className="stats-chart">
+              <HangingBookmark>
                 <Clock className="w-3.5 h-3.5" />
               </HangingBookmark>
               <div className="px-2 pb-3 pr-12 flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h3 className="text-sm font-extrabold text-[#163659]">24 小时活跃时段 (CST)</h3>
-                  <p className="text-xs text-[#235C99] mt-0.5">红柱为最高峰，可做维护窗口参考</p>
+                  <h3 className="text-sm font-extrabold text-[#4A2E1B]">24 小时活跃时段 (CST)</h3>
+                  <p className="text-xs text-[#79533B] mt-0.5">深色柱标出操作次数最多的时段</p>
                 </div>
                 {peakHour && (
-                  <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#E05A47] text-white tabular-nums">
+                  <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#953D1C] text-white tabular-nums">
                     高峰 {peakHour.label}
                   </span>
                 )}
               </div>
-              <div className="rounded-[20px] bg-white/95 p-3 sm:p-4">
+              <div className="rounded-[20px] bg-white/95 p-1.5 sm:p-3">
                 <div ref={hourlyRef} className="w-full h-72" />
               </div>
             </div>
           </section>
 
-          {/* 4. 致敬参考图底部经典「三层层叠圆弧彩卡抽屉」（暖芒橘 → 焦糖陶红 → 暖可可白底） */}
+
           <section className="pt-2">
-            {/* 第 1 层：暖芒橘（类似参考图「关于」层）—— 排行榜周期偏好拆解 */}
+            {/* 第 1 层：暖芒橘（类似参考图「关于」层）—— 排行榜查询周期偏好 */}
             <div className="rounded-t-[32px] bg-[#F7BC6B] shadow-[0_-6px_20px_-10px_rgba(180,100,20,0.22)] pb-8">
               <button
                 type="button"
@@ -668,7 +630,7 @@ export function AnalyticsPage({ active, onOpenUnionDetail }: AnalyticsPageProps)
                     <Sparkles className="w-4 h-4" />
                   </span>
                   <div>
-                    <h3 className="text-base font-extrabold text-[#4A2E1B]">排行榜周期偏好拆解</h3>
+                    <h3 className="text-base font-extrabold text-[#4A2E1B]">排行榜查询周期偏好</h3>
                     <p className="text-xs text-[#6E4518]">
                       8 种排行周期点击占比，一眼看懂大家最爱查哪一档
                     </p>
@@ -716,7 +678,7 @@ export function AnalyticsPage({ active, onOpenUnionDetail }: AnalyticsPageProps)
                           style={{
                             width: `${Math.max(item.events > 0 ? 5 : 0, item.sharePct)}%`,
                             backgroundColor:
-                              idx === 0 ? '#18A058' : idx === 1 ? '#F08C2E' : idx === 2 ? '#D96B43' : '#4EA8FF',
+                              idx === 0 ? '#AF5024' : idx === 1 ? '#F08C2E' : idx === 2 ? '#D96B43' : '#B67742',
                           }}
                         />
                       </div>
@@ -780,7 +742,7 @@ export function AnalyticsPage({ active, onOpenUnionDetail }: AnalyticsPageProps)
                         <span
                           className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold shrink-0 tabular-nums ${
                             f.events === 0
-                              ? 'bg-[#FFE2EA] text-[#A61E4D]'
+                              ? 'bg-[#FFE2D6] text-[#92361E]'
                               : 'bg-[#FFF0CC] text-[#8F5300]'
                           }`}
                         >
@@ -836,7 +798,7 @@ export function AnalyticsPage({ active, onOpenUnionDetail }: AnalyticsPageProps)
                                 <td className="py-2.5 px-4 text-right font-extrabold text-[#4A2E1B] tabular-nums">
                                   {f.events}
                                 </td>
-                                <td className="py-2.5 px-4 text-right font-bold text-[#146C43] tabular-nums">
+                                <td className="py-2.5 px-4 text-right font-bold text-[#76411B] tabular-nums">
                                   {f.uniqueVisitors} 人
                                 </td>
                                 <td className="py-2.5 px-4 text-right text-[#7D5A44] tabular-nums">
@@ -874,8 +836,8 @@ export function AnalyticsPage({ active, onOpenUnionDetail }: AnalyticsPageProps)
               >
                 <div className="flex items-center gap-2.5">
                   <span className="relative flex h-2.5 w-2.5">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#24B47E] opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#18A058]" />
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#F3AE4B] opacity-75" />
+                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#AF5024]" />
                   </span>
                   <h3 className="text-base font-extrabold text-[#4A2E1B]">
                     内容洞察与实时操作动态
@@ -900,13 +862,13 @@ export function AnalyticsPage({ active, onOpenUnionDetail }: AnalyticsPageProps)
                   {/* 细分洞察三联小卡 */}
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     {/* 热门搜索词 */}
-                    <div className="rounded-tl-[28px] rounded-tr-[16px] rounded-b-[16px] bg-[#F1FAF5] p-4">
+                    <div className="rounded-tl-[28px] rounded-tr-[16px] rounded-b-[16px] bg-[#FFF6E6] p-4">
                       <div className="flex items-center justify-between mb-3">
-                        <h4 className="text-xs font-extrabold text-[#1E3F2E]">热门搜索关键词</h4>
-                        <Search className="w-4 h-4 text-[#18A058]" />
+                        <h4 className="text-xs font-extrabold text-[#4A2E1B]">热门搜索关键词</h4>
+                        <Search className="w-4 h-4 text-[#AF5024]" />
                       </div>
                       {data.topSearchedKeywords.length === 0 ? (
-                        <p className="text-xs text-[#6E8B7B] py-5 text-center">暂无搜索记录</p>
+                        <p className="text-xs text-[#79533B] py-5 text-center">暂无搜索记录</p>
                       ) : (
                         <div className="flex flex-wrap gap-2">
                           {data.topSearchedKeywords.map((item, idx) => (
@@ -969,19 +931,19 @@ export function AnalyticsPage({ active, onOpenUnionDetail }: AnalyticsPageProps)
                     </div>
 
                     {/* 访问终端分布 */}
-                    <div className="rounded-tl-[28px] rounded-tr-[16px] rounded-b-[16px] bg-[#EEF6FF] p-4">
+                    <div className="rounded-tl-[28px] rounded-tr-[16px] rounded-b-[16px] bg-[#FFF6E6] p-4">
                       <div className="flex items-center justify-between mb-3">
-                        <h4 className="text-xs font-extrabold text-[#163659]">访问终端分布</h4>
-                        <Monitor className="w-4 h-4 text-[#2080F0]" />
+                        <h4 className="text-xs font-extrabold text-[#4A2E1B]">访问终端分布</h4>
+                        <Monitor className="w-4 h-4 text-[#EE9A36]" />
                       </div>
                       <div className="space-y-3">
                         <div className="h-3 w-full rounded-full bg-white overflow-hidden flex">
                           <div
-                            className="h-full bg-[#3B9EFF]"
+                            className="h-full bg-[#B67742]"
                             style={{ width: `${data.deviceBreakdown[0]?.sharePct ?? 0}%` }}
                           />
                           <div
-                            className="h-full bg-[#F2637E]"
+                            className="h-full bg-[#C45B29]"
                             style={{ width: `${data.deviceBreakdown[1]?.sharePct ?? 0}%` }}
                           />
                         </div>
@@ -991,13 +953,13 @@ export function AnalyticsPage({ active, onOpenUnionDetail }: AnalyticsPageProps)
                             return (
                               <div
                                 key={d.device}
-                                className="rounded-xl bg-white p-2.5 shadow-[0_2px_8px_-4px_rgba(32,90,160,0.16)]"
+                                className="rounded-xl bg-white p-2.5 shadow-[0_2px_8px_-4px_rgba(124,69,22,0.16)]"
                               >
                                 <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#4A2E1B]">
                                   {isMobile ? (
-                                    <Smartphone className="w-3.5 h-3.5 text-[#E0526F]" />
+                                    <Smartphone className="w-3.5 h-3.5 text-[#C45B29]" />
                                   ) : (
-                                    <Monitor className="w-3.5 h-3.5 text-[#2080F0]" />
+                                    <Monitor className="w-3.5 h-3.5 text-[#EE9A36]" />
                                   )}
                                   <span>{d.label}</span>
                                 </div>
@@ -1069,9 +1031,9 @@ export function AnalyticsPage({ active, onOpenUnionDetail }: AnalyticsPageProps)
                                 </td>
                                 <td className="py-2.5 px-4 text-center">
                                   {ev.deviceType === 'mobile' ? (
-                                    <Smartphone className="w-3.5 h-3.5 text-[#E0526F] inline" />
+                                    <Smartphone className="w-3.5 h-3.5 text-[#C45B29] inline" />
                                   ) : (
-                                    <Monitor className="w-3.5 h-3.5 text-[#2080F0] inline" />
+                                    <Monitor className="w-3.5 h-3.5 text-[#EE9A36] inline" />
                                   )}
                                 </td>
                               </tr>

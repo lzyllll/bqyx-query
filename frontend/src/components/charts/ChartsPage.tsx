@@ -1,10 +1,5 @@
-/**
- * Constraint brief (Refactoring UI):
- * - Single primary action on page: 「生成趋势图表」 (bg-primary-500 text-white shadow-sm §2.8).
- * - Secondary actions: 导出 Excel / 导出 PNG / 一键查我军 / 对比关注 (outlined §2.8.a).
- * - Recessed inputs (shadow-inner §6.1.3), raised white cards (card-raised §8.5.1).
- * - Outer spacing (space-y-6) > inner spacing (space-y-3) (§3.6).
- */
+import './trends.css';
+import { UnionPicker } from './UnionPicker';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { EChartsOption } from 'echarts';
 import {
@@ -54,18 +49,10 @@ interface ChartsPageProps {
   onOpenUnionDetail: (unionId: number) => void;
 }
 
-// Lively Naive-UI-inspired categorical palette
+// Warm lead series, with distinct hues for comparisons.
 const CHART_COLORS = [
-  '#18a058',
-  '#2080f0',
-  '#f0a020',
-  '#d03050',
-  '#7c5dfa',
-  '#13b5b1',
-  '#eb5e8c',
-  '#7cb305',
-  '#fa8c16',
-  '#597ef7',
+  '#AE4F1E', '#4968B4', '#E79A20', '#A23865', '#7753A5',
+  '#427C97', '#E56D56', '#665046', '#B77CC1', '#315279',
 ];
 
 type ChartPresetKey = '24h' | 'this_week' | 'last_week' | 'this_month' | '14d' | '30d';
@@ -83,13 +70,13 @@ const ANALYSIS_STANDARDS: Array<{
   {
     id: 'total',
     label: '按总贡献',
-    desc: '按各时间点军队累计总贡献查看变化走势',
+    desc: '查看军队累计贡献的变化',
     icon: Trophy,
   },
   {
     id: 'growth',
     label: '按贡献增长',
-    desc: '按每小时 / 每日 / 每周 / 每月贡献增长查看走势',
+    desc: '比较各时段新增的贡献',
     icon: Flame,
   },
 ];
@@ -106,6 +93,9 @@ export function ChartsPage({
   const maxDate = snapshotMeta?.maxDate || getCstDateStr(0);
 
   const [queryType, setQueryType] = useState<ChartQueryType>('rank');
+  const queryDrafts = useRef<Partial<Record<ChartQueryType, string>>>({ rank: '10' });
+  // Both pickers store the exact IDs selected, even when the search used a name.
+  const requestType = queryType === 'name' ? 'id' : queryType;
   const [queryValue, setQueryValue] = useState<string>('10');
   const [minValue, setMinValue] = useState<string>('');
   const [maxValue, setMaxValue] = useState<string>('');
@@ -208,7 +198,7 @@ export function ChartsPage({
       scale?: ChartScale;
       type?: ChartDataType;
     }) => {
-      const qType = overrides?.queryType ?? queryType;
+      const qType = overrides?.queryType ?? requestType;
       const qVal = (overrides?.queryValue ?? queryValue).trim();
       const sDate = overrides?.startDate ?? startDate;
       const eDate = overrides?.endDate ?? endDate;
@@ -221,7 +211,7 @@ export function ChartsPage({
           return;
         }
       } else if (!qVal) {
-        setStatusMessage({ type: 'error', text: '请输入查询值（军队 ID、名称或 Top 数量）。' });
+        setStatusMessage({ type: 'error', text: qType === 'id' ? '请先选择军队。' : '请输入排行榜 Top 数量。' });
         return;
       }
 
@@ -271,7 +261,7 @@ export function ChartsPage({
         setLoading(false);
       }
     },
-    [queryType, queryValue, minValue, maxValue, startDate, endDate, scale, dataType]
+    [requestType, queryValue, minValue, maxValue, startDate, endDate, scale, dataType]
   );
 
   useEffect(() => {
@@ -330,10 +320,14 @@ export function ChartsPage({
   };
 
   const handleExportExcel = async () => {
+    if (requestType === 'id' && !queryValue) {
+      setStatusMessage({ type: 'error', text: '请先选择军队。' });
+      return;
+    }
     setExporting(true);
     try {
       await exportChartDataExcel({
-        queryType,
+        queryType: requestType,
         queryValue: queryValue.trim(),
         minValue: minValue.trim(),
         maxValue: maxValue.trim(),
@@ -426,7 +420,9 @@ export function ChartsPage({
       isDailyGrowth &&
       chartRangeStats !== null &&
       chartRangeStats.maxVal >= 70000 &&
-      chartRangeStats.minVal <= 280000;
+      chartRangeStats.minVal <= 280000 &&
+      (typeof yMin !== 'number' || yMin <= 140000) &&
+      (typeof yMax !== 'number' || yMax >= 140000);
 
     return {
       color: CHART_COLORS,
@@ -502,7 +498,7 @@ export function ChartsPage({
       xAxis: {
         type: 'category',
         data: formattedLabels,
-        axisLabel: { color: '#7D5A44', fontSize: 11, showMinLabel: true, showMaxLabel: true },
+        axisLabel: { color: '#7D5A44', fontSize: 11, hideOverlap: true, showMinLabel: true, showMaxLabel: true },
         axisLine: { lineStyle: { color: '#EBD4BA' } },
       },
       yAxis: {
@@ -630,7 +626,7 @@ export function ChartsPage({
         xAxis: {
           type: 'category',
           data: formattedLabels.map(l => (l.length > 5 && !l.includes(':') ? l.slice(5) : l)),
-          axisLabel: { color: '#8C6B53', fontSize: 10, showMinLabel: true, showMaxLabel: true },
+          axisLabel: { color: '#8C6B53', fontSize: 10, hideOverlap: true, showMinLabel: true, showMaxLabel: true },
           axisLine: { lineStyle: { color: '#EFE0CE' } },
           axisTick: { show: false },
         },
@@ -721,18 +717,15 @@ export function ChartsPage({
   const sliderEnd = endDate.includes('T') ? endDate.split('T')[0] : endDate;
 
   return (
-    <div className="space-y-6 pb-12">
-      {/* 查询控制面板 */}
-      <section className="relative rounded-tl-[42px] rounded-tr-[24px] rounded-b-[24px] bg-[#FFF6EA] border border-[#F2DEC8] shadow-[0_14px_30px_-14px_rgba(141,75,40,0.22)] overflow-hidden">
-        <TopWaveNotch fill="#F6EAE0" />
-        <div className="p-5 sm:p-6 space-y-6">
-          {/* 顶部快捷联动 + 快捷时段 */}
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-border">
-            <div className="flex items-center flex-wrap gap-2">
+    <div className="trends space-y-5 pb-12">
+      <section className="trend-panel bg-[#FFFCF6]">
+        <div className="trend-header px-4 sm:px-7 py-4 sm:py-5">
+          <h2 className="text-xl sm:text-2xl text-ink font-extrabold mb-3">军队贡献趋势</h2>
+          <div className="flex items-center flex-wrap gap-2 max-w-full md:max-w-[52%]">
               <button
                 type="button"
                 onClick={handleQueryMyUnion}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border border-border-strong bg-surface-raised text-ink-secondary hover:text-ink hover:bg-surface shadow-xs active:shadow-none transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-border-strong bg-surface-raised text-ink-secondary hover:text-ink hover:bg-surface shadow-xs active:shadow-none transition cursor-pointer"
               >
                 <ShieldCheck className="w-3.5 h-3.5 text-primary-500" />
                 {myUnion
@@ -744,44 +737,15 @@ export function ChartsPage({
                 <button
                   type="button"
                   onClick={handleQueryMyAndFavorites}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border border-border-strong bg-surface-raised text-ink-secondary hover:text-ink hover:bg-surface shadow-xs active:shadow-none transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-border-strong bg-surface-raised text-ink-secondary hover:text-ink hover:bg-surface shadow-xs active:shadow-none transition cursor-pointer"
                 >
                   <Star className="w-3.5 h-3.5 text-warning-500" />
                   对比我军 + 关注 ({favoriteIds.length})
                 </button>
               )}
-            </div>
-
-            <div className="flex items-center flex-wrap gap-1.5 text-xs">
-              <span className="text-ink-muted font-semibold uppercase tracking-wide mr-1">
-                快捷时段
-              </span>
-              {(
-                [
-                  ['this_week', '本周'],
-                  ['last_week', '上周'],
-                  ['this_month', '本月'],
-                  ['14d', '近14天'],
-                  ['30d', '近30天'],
-                  ['24h', '单日按小时'],
-                ] as const
-              ).map(([key, label]) => (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => applyPresetRange(key)}
-                  className={`px-3 py-1.5 rounded-md transition cursor-pointer ${
-                    activePreset === key
-                      ? 'bg-primary-100 text-primary-700 font-semibold ring-1 ring-inset ring-primary-300'
-                      : 'bg-surface text-ink-secondary hover:bg-surface-sunken hover:text-ink font-normal'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
           </div>
-
+        </div>
+        <div className="p-4 sm:p-6 space-y-5">
           {/* 分析标准：仅保留「按总贡献」与「按贡献增长」（与排行榜保持一致） */}
           <div className="space-y-2.5">
             <h2 className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
@@ -791,33 +755,27 @@ export function ChartsPage({
               {ANALYSIS_STANDARDS.map(item => {
                 const Icon = item.icon;
                 const active = dataType === item.id;
-                const isTotal = item.id === 'total';
                 return (
                   <button
                     key={item.id}
+                    aria-pressed={active}
                     type="button"
                     onClick={() => setDataType(item.id)}
-                    className={`flex items-center justify-between gap-3 px-4 py-3 rounded-lg text-left transition cursor-pointer ${
+                    className={`trend-standard flex items-center justify-between gap-2 px-3 sm:px-4 py-3 rounded-2xl text-left transition cursor-pointer ${
                       active
-                        ? isTotal
-                          ? 'bg-warning-50 border-2 border-warning-400'
-                          : 'bg-danger-50 border-2 border-danger-400'
-                        : 'bg-surface-raised border border-border hover:border-border-strong hover:bg-neutral-50'
+                        ? 'ring-1 ring-[#B55328]'
+                        : 'ring-1 ring-border hover:ring-primary-300'
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <span
-                        className={`w-9 h-9 rounded-md flex items-center justify-center shrink-0 transition ${
+                        className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition ${
                           active
-                            ? isTotal
-                              ? 'bg-warning-100 text-warning-800'
-                              : 'bg-danger-100 text-danger-700'
-                            : isTotal
-                            ? 'bg-warning-50 text-warning-600'
-                            : 'bg-danger-50 text-danger-500'
+                            ? 'bg-[#F7BA6A] text-[#582608]'
+                            : 'bg-primary-100 text-primary-600'
                         }`}
                       >
-                        <Icon className="w-4 h-4" />
+                        <Icon className="w-5 h-5" />
                       </span>
                       <div className="min-w-0">
                         <div
@@ -827,15 +785,13 @@ export function ChartsPage({
                         >
                           {item.label}
                         </div>
-                        <div className="text-xs text-ink-muted truncate mt-0.5">{item.desc}</div>
+                        <div className="text-xs text-ink-muted mt-0.5">{item.desc}</div>
                       </div>
                     </div>
                     <span
                       className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition ${
                         active
-                          ? isTotal
-                            ? 'bg-warning-500 text-white'
-                            : 'bg-danger-500 text-white'
+                          ? 'bg-[#F7BA6A] text-[#582608]'
                           : 'border border-border-strong bg-surface-raised'
                       }`}
                     >
@@ -848,7 +804,7 @@ export function ChartsPage({
           </div>
 
           {/* 表单控件网格 */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label className="block text-xs font-semibold text-ink-secondary mb-1">
                 查询方式
@@ -857,16 +813,15 @@ export function ChartsPage({
                 value={queryType}
                 onChange={e => {
                   const next = e.target.value as ChartQueryType;
+                  queryDrafts.current[queryType] = queryValue;
                   setQueryType(next);
-                  if (next === 'rank' && !queryValue) setQueryValue('10');
-                  if (next === 'id' && myUnion && queryType !== 'id') {
-                    setQueryValue(String(myUnion.unionId));
-                  }
+                  const defaultId = next === 'id' && myUnion ? String(myUnion.unionId) : '';
+                  setQueryValue(queryDrafts.current[next] ?? defaultId);
                 }}
-                className="w-full px-3 py-2 text-sm rounded-md border border-border-strong bg-surface-raised shadow-inner text-ink focus:outline-none focus:ring-2 focus:ring-primary-200 focus:border-primary-500"
+                className="w-full px-3 py-2 text-sm rounded-xl border border-border-strong bg-surface-raised shadow-inner text-ink focus:outline-none focus:ring-2 focus:ring-primary-200 focus:border-primary-500"
               >
-                <option value="id">按军队 ID（逗号多选）</option>
-                <option value="name">按军队名称搜索</option>
+                <option value="id">按军队 ID（可多选）</option>
+                <option value="name">按军队名称搜索（可多选）</option>
                 <option value="rank">
                   {dataType === 'growth' ? '按贡献增长 Top N' : '按总贡献 Top N'}
                 </option>
@@ -887,41 +842,39 @@ export function ChartsPage({
                     value={minValue}
                     onChange={e => setMinValue(e.target.value)}
                     placeholder="最小值"
-                    className="w-1/2 px-2.5 py-2 text-sm rounded-md border border-border-strong bg-surface-raised shadow-inner focus:outline-none focus:border-primary-500 tabular-nums"
+                    className="w-1/2 px-2.5 py-2 text-sm rounded-xl border border-border-strong bg-surface-raised shadow-inner focus:outline-none focus:border-primary-500 tabular-nums"
                   />
                   <input
                     type="number"
                     value={maxValue}
                     onChange={e => setMaxValue(e.target.value)}
                     placeholder="最大值"
-                    className="w-1/2 px-2.5 py-2 text-sm rounded-md border border-border-strong bg-surface-raised shadow-inner focus:outline-none focus:border-primary-500 tabular-nums"
+                    className="w-1/2 px-2.5 py-2 text-sm rounded-xl border border-border-strong bg-surface-raised shadow-inner focus:outline-none focus:border-primary-500 tabular-nums"
                   />
                 </div>
               </div>
+            ) : queryType === 'id' || queryType === 'name' ? (
+              <UnionPicker
+                mode={queryType}
+                value={queryValue}
+                onChange={setQueryValue}
+                myUnionId={myUnion?.unionId}
+                favoriteIds={favoriteIds}
+              />
             ) : (
               <div>
                 <label className="block text-xs font-semibold text-ink-secondary mb-1">
-                  {queryType === 'id'
-                    ? '军队 ID（多个用逗号隔开）'
-                    : queryType === 'name'
-                    ? '军队名称关键词'
-                    : '排行榜 Top 数量'}
+                  排行榜 Top 数量
                 </label>
                 <input
-                  type={queryType === 'rank' ? 'number' : 'text'}
+                  type="number"
                   value={queryValue}
                   onChange={e => setQueryValue(e.target.value)}
                   onKeyDown={e => {
                     if (e.key === 'Enter') void executeQuery();
                   }}
-                  placeholder={
-                    queryType === 'id'
-                      ? '例如: 1001, 1002'
-                      : queryType === 'name'
-                      ? '输入名称关键词'
-                      : '例如: 10 (最多50)'
-                  }
-                  className="w-full px-3 py-2 text-sm rounded-md border border-border-strong bg-surface-raised shadow-inner focus:outline-none focus:ring-2 focus:ring-primary-200 focus:border-primary-500"
+                  placeholder="例如: 10 (最多50)"
+                  className="w-full px-3 py-2 text-sm rounded-xl border border-border-strong bg-surface-raised shadow-inner focus:outline-none focus:ring-2 focus:ring-primary-200 focus:border-primary-500"
                 />
               </div>
             )}
@@ -933,7 +886,7 @@ export function ChartsPage({
               <select
                 value={scale}
                 onChange={e => handleScaleChange(e.target.value as ChartScale)}
-                className="w-full px-3 py-2 text-sm rounded-md border border-border-strong bg-surface-raised shadow-inner text-ink focus:outline-none focus:border-primary-500"
+                className="w-full px-3 py-2 text-sm rounded-xl border border-border-strong bg-surface-raised shadow-inner text-ink focus:outline-none focus:border-primary-500"
               >
                 <option value="hourly">按小时</option>
                 <option value="daily">按日</option>
@@ -943,50 +896,80 @@ export function ChartsPage({
             </div>
           </div>
 
-          {/* 时间区间选择 */}
-          {scale === 'hourly' ? (
-            (() => {
-              const hourlyDay = (startDate.includes('T') ? startDate.split('T')[0] : startDate) || maxDate;
-              const selectDay = (d: string) => {
-                if (!d) return;
-                setHourlyDay(d);
-                setActivePreset(null);
-              };
-              return (
-                <div className="rounded-2xl bg-white/90 border border-[#F0DEC8] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="flex items-center flex-wrap gap-2.5">
-                    <label className="text-xs font-bold text-[#6E4B32] whitespace-nowrap">
-                      选择查询日期
-                    </label>
-                    <input
-                      type="date"
-                      min={minDate}
-                      max={maxDate}
-                      value={hourlyDay}
-                      onChange={e => selectDay(e.target.value)}
-                      className="px-3 py-1.5 text-sm rounded-lg border border-[#EED8BE] bg-white text-[#4A2E1B] focus:outline-none focus:border-[#D87245] tabular-nums"
-                    />
+          <div className="space-y-2.5">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2 text-xs">
+              <span className="shrink-0 font-semibold text-ink-secondary">快捷时段</span>
+              <div className="grid grid-cols-3 sm:flex sm:flex-wrap gap-1.5">
+                {(
+                  [
+                    ['this_week', '本周'],
+                    ['last_week', '上周'],
+                    ['this_month', '本月'],
+                    ['14d', '近14天'],
+                    ['30d', '近30天'],
+                    ['24h', '单日按小时'],
+                  ] as const
+                ).map(([key, label]) => (
+                  <button
+                    key={key}
+                    aria-pressed={activePreset === key}
+                    type="button"
+                    onClick={() => applyPresetRange(key)}
+                    className={`px-1 sm:px-3 py-1.5 rounded-full transition cursor-pointer ${
+                      activePreset === key
+                        ? 'bg-primary-500 text-white font-bold shadow-sm'
+                        : 'bg-surface text-ink-secondary hover:bg-surface-sunken hover:text-ink font-normal'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {scale === 'hourly' ? (
+              (() => {
+                const hourlyDay = (startDate.includes('T') ? startDate.split('T')[0] : startDate) || maxDate;
+                const selectDay = (d: string) => {
+                  if (!d) return;
+                  setHourlyDay(d);
+                  setActivePreset(null);
+                };
+                return (
+                  <div className="rounded-2xl bg-white/90 border border-[#F0DEC8] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex items-center flex-wrap gap-2.5">
+                      <label className="text-xs font-bold text-[#6E4B32] whitespace-nowrap">
+                        选择查询日期
+                      </label>
+                      <input
+                        type="date"
+                        min={minDate}
+                        max={maxDate}
+                        value={hourlyDay}
+                        onChange={e => selectDay(e.target.value)}
+                        className="px-3 py-1.5 text-sm rounded-lg border border-[#EED8BE] bg-white text-[#4A2E1B] focus:outline-none focus:border-[#D87245] tabular-nums"
+                      />
+                    </div>
+                    <span className="text-xs text-[#8C6B53] tabular-nums">
+                      {hourlyDay} 00:00 至次日 00:00（24 小时）
+                    </span>
                   </div>
-                  <span className="text-xs text-[#8C6B53] tabular-nums">
-                    {hourlyDay} 00:00 至次日 00:00（24 小时）
-                  </span>
-                </div>
-              );
-            })()
-          ) : (
-            <CalendarRangeSlider
-              minDate={minDate}
-              maxDate={maxDate}
-              startDate={sliderStart}
-              endDate={sliderEnd}
-              compact
-              onChange={(s, e) => {
-                setStartDate(s);
-                setEndDate(e);
-                setActivePreset(null);
-              }}
-            />
-          )}
+                );
+              })()
+            ) : (
+              <CalendarRangeSlider
+                minDate={minDate}
+                maxDate={maxDate}
+                startDate={sliderStart}
+                endDate={sliderEnd}
+                compact
+                onChange={(s, e) => {
+                  setStartDate(s);
+                  setEndDate(e);
+                  setActivePreset(null);
+                }}
+              />
+            )}
+          </div>
 
           {statusMessage && (
             <div
@@ -1004,22 +987,17 @@ export function ChartsPage({
           )}
         </div>
 
-        {/* Footer Action Bar: 焦糖陶红底条 + 暖杏金大胶囊 CTA + 右下烤可可角标 */}
-        <div className="relative overflow-hidden px-5 sm:px-6 py-4 bg-[#D87245] flex items-center flex-wrap justify-between gap-3">
-          <TopWaveNotch fill="#FFF6EA" />
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-5 -bottom-7 w-20 h-20 rounded-full bg-[#8D4B28]/85"
-          />
-
-          <div className="relative z-10 inline-flex rounded-full bg-[#C45F33] p-1 text-xs">
+        <div className="relative overflow-hidden bg-[#D87245] px-4 sm:px-6 py-4 flex items-center flex-wrap justify-between gap-3">
+          <TopWaveNotch fill="#FFFCF6" />
+          <span aria-hidden="true" className="pointer-events-none absolute -right-5 -bottom-7 size-20 rounded-full bg-[#8D4B28]/85" />
+          <div className="relative z-10 inline-flex rounded-full bg-[#A54A24] p-1 text-xs">
             <button
               type="button"
               onClick={() => setSeriesType('line')}
               className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-bold transition cursor-pointer ${
                 seriesType === 'line'
-                  ? 'bg-[#FFF7EA] text-[#5C2B0C] shadow-xs'
-                  : 'text-[#FFE8D9] hover:text-white'
+                  ? 'bg-white text-[#5C2B0C] shadow-sm'
+                  : 'text-[#FFF3E5] hover:text-white'
               }`}
             >
               <LineChart className="w-3.5 h-3.5" />
@@ -1030,8 +1008,8 @@ export function ChartsPage({
               onClick={() => setSeriesType('bar')}
               className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-bold transition cursor-pointer ${
                 seriesType === 'bar'
-                  ? 'bg-[#FFF7EA] text-[#5C2B0C] shadow-xs'
-                  : 'text-[#FFE8D9] hover:text-white'
+                  ? 'bg-white text-[#5C2B0C] shadow-sm'
+                  : 'text-[#FFF3E5] hover:text-white'
               }`}
             >
               <BarChart2 className="w-3.5 h-3.5" />
@@ -1039,12 +1017,12 @@ export function ChartsPage({
             </button>
           </div>
 
-          <div className="relative z-10 flex items-center flex-wrap gap-2">
+          <div className="trend-actions relative flex items-center flex-wrap gap-2">
             <button
               type="button"
               disabled={exporting}
               onClick={handleExportExcel}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold bg-[#FFF7EA]/95 text-[#8D4B28] hover:bg-white shadow-xs disabled:opacity-60 transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2 sm:px-3.5 py-2 rounded-full text-xs font-bold bg-[#FFF7EA]/95 text-[#8D4B28] hover:bg-white shadow-xs disabled:opacity-60 transition cursor-pointer"
             >
               {exporting ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin text-[#D87245]" />
@@ -1057,7 +1035,7 @@ export function ChartsPage({
               type="button"
               disabled={!chartData || chartData.labels.length === 0}
               onClick={handleExportImage}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold bg-[#FFF7EA]/95 text-[#8D4B28] hover:bg-white shadow-xs disabled:opacity-50 transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2 sm:px-3.5 py-2 rounded-full text-xs font-bold bg-[#FFF7EA]/95 text-[#8D4B28] hover:bg-white shadow-xs disabled:opacity-50 transition cursor-pointer"
             >
               <ImageIcon className="w-3.5 h-3.5 text-[#A86238]" />
               导出 PNG
@@ -1066,7 +1044,7 @@ export function ChartsPage({
               type="button"
               disabled={loading}
               onClick={() => void executeQuery()}
-              className="inline-flex items-center gap-2 px-5 py-2 rounded-full text-sm font-extrabold bg-[#F7BA6A] hover:bg-[#F5AC4E] disabled:opacity-60 text-[#5C2B0C] shadow-[0_6px_16px_-4px_rgba(74,34,12,0.38)] transition cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2 rounded-full text-sm font-extrabold bg-[#F7BA6A] hover:bg-[#FFCB85] text-[#5C2B0C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:shadow-none disabled:opacity-60 shadow-[0_6px_16px_-4px_rgba(74,34,12,0.38)] transition cursor-pointer"
             >
               {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
               生成趋势图表
@@ -1076,7 +1054,7 @@ export function ChartsPage({
       </section>
 
       {/* ECharts 画布卡片（支持「智能聚焦 Y 轴」与「分军独立小图」双视图） */}
-      <section className="rounded-tl-[38px] rounded-tr-[24px] rounded-b-[24px] bg-white border border-[#F2DEC8] shadow-[0_14px_30px_-14px_rgba(141,75,40,0.2)] overflow-hidden">
+      <section className="trend-panel bg-white">
         {chartData && chartData.labels.length > 0 && (
           <div className="px-5 py-3 bg-[#FFF8EE] border-b border-[#F3E2CE] flex flex-wrap items-center justify-between gap-2.5 text-xs">
             <div className="flex items-center flex-wrap gap-2">
@@ -1087,7 +1065,7 @@ export function ChartsPage({
                   onClick={() => setViewLayout('combined')}
                   className={`inline-flex items-center gap-1 px-3 py-1 rounded-full font-bold transition cursor-pointer ${
                     viewLayout === 'combined'
-                      ? 'bg-[#D87245] text-white'
+                      ? 'bg-primary-500 text-white'
                       : 'text-[#7D5A44] hover:text-[#4A2E1B]'
                   }`}
                 >
@@ -1099,7 +1077,7 @@ export function ChartsPage({
                   onClick={() => setViewLayout('grid')}
                   className={`inline-flex items-center gap-1 px-3 py-1 rounded-full font-bold transition cursor-pointer ${
                     viewLayout === 'grid'
-                      ? 'bg-[#D87245] text-white'
+                      ? 'bg-primary-500 text-white'
                       : 'text-[#7D5A44] hover:text-[#4A2E1B]'
                   }`}
                 >
@@ -1146,10 +1124,10 @@ export function ChartsPage({
           </div>
         )}
 
-        <div className="p-5">
+        <div className="p-2 sm:p-5">
           {chartData && chartData.labels.length > 0 ? (
             viewLayout === 'combined' ? (
-              <EChartBox ref={chartBoxRef} option={chartOption} loading={loading} className="w-full h-[480px]" />
+              <EChartBox ref={chartBoxRef} option={chartOption} loading={loading} className="w-full h-[360px] sm:h-[480px]" />
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                 {smallMultipleItems.map(card => (
@@ -1175,7 +1153,7 @@ export function ChartsPage({
 
                       {card.isDailyGrowth ? (
                         card.lowDays === 0 ? (
-                          <span className="px-2 py-0.5 rounded-full bg-[#DCF4E6] text-[#146C43] text-[10px] font-bold shrink-0">
+                          <span className="px-2 py-0.5 rounded-full bg-primary-100 text-primary-700 text-[10px] font-bold shrink-0">
                             全勤满贡
                           </span>
                         ) : (
@@ -1203,7 +1181,7 @@ export function ChartsPage({
               </div>
             )
           ) : (
-            <div className="h-[340px] flex flex-col items-center justify-center text-ink-muted gap-3">
+            <div className="min-h-44 px-4 py-5 text-center rounded-2xl bg-linear-to-b from-[#FFFAF0] to-white flex flex-col items-center justify-center text-ink-muted gap-3">
               {loading ? (
                 <>
                   <Loader2 className="w-7 h-7 animate-spin text-[#D87245]" />
@@ -1214,9 +1192,9 @@ export function ChartsPage({
                   <div className="w-12 h-12 rounded-full bg-[#FFF4E0] flex items-center justify-center">
                     <LineChart className="w-6 h-6 text-[#D87245]" />
                   </div>
-                  <p className="text-sm font-semibold text-[#4A2E1B]">尚未生成趋势图表</p>
+                  <p className="text-sm font-semibold text-[#4A2E1B]">在这里查看军队走势</p>
                   <p className="text-xs text-[#8C6B53]">
-                    选择查询条件与时间范围后点击「生成趋势图表」，或从排行榜勾选多军一键对比
+                    点击「生成趋势图表」，或在排行榜勾选多支军队进行对比。
                   </p>
                 </>
               )}
@@ -1227,13 +1205,13 @@ export function ChartsPage({
 
       {/* 区间统计摘要表（橙白相间与排行榜风格统一） */}
       {datasetStats.length > 0 && (
-        <section className="card-raised overflow-hidden">
+        <section className="trend-panel bg-white">
           <div className="h-[3px] w-full bg-accent-400" />
           <div className="px-5 py-3.5 bg-accent-50 border-b border-accent-200 text-xs font-semibold uppercase tracking-wide text-ink-muted">
             各军队区间统计摘要（点击军队名称查看详细档案）
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-sm border-collapse">
+            <table className="w-full min-w-[740px] whitespace-nowrap text-sm border-collapse">
               <thead className="bg-accent-50/70 border-b border-accent-200 text-xs text-ink-muted uppercase tracking-wide">
                 <tr>
                   <th className="px-5 py-3 text-left font-semibold">军队名称</th>

@@ -170,18 +170,18 @@ export function PosterModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#2A1B0E]/45 backdrop-blur-[2px] p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#2A1B0E]/45 backdrop-blur-[2px] p-2 sm:p-4"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-4xl max-h-[90vh] rounded-tl-[32px] rounded-tr-[20px] rounded-b-[20px] bg-[#FFFDF9] border border-[#F2DEC8] shadow-xl flex flex-col overflow-hidden"
+        className="w-full max-w-4xl max-h-[94dvh] sm:max-h-[90dvh] rounded-tl-[32px] rounded-tr-[20px] rounded-b-[20px] bg-[#FFFDF9] border border-[#F2DEC8] shadow-xl flex flex-col overflow-hidden"
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-6 py-4 bg-[#FFF4E0] border-b border-[#F2DEC8] flex items-center justify-between shrink-0">
+        <div className="px-4 py-3 sm:px-6 sm:py-4 bg-[#FFF4E0] border-b border-[#F2DEC8] flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5">
             <ImageIcon className="w-5 h-5 text-[#D87245]" />
-            <h3 className="text-base font-extrabold text-[#4A2E1B]">导出排行榜战报长图 (PNG)</h3>
+            <h3 className="text-sm sm:text-base font-extrabold text-[#4A2E1B]">导出排行榜战报长图 (PNG)</h3>
           </div>
           <button
             type="button"
@@ -193,14 +193,14 @@ export function PosterModal({
         </div>
 
         {/* Options Toolbar */}
-        <div className="px-6 py-3 bg-[#FFF9F0] border-b border-[#F5E6D0] flex items-center flex-wrap justify-between gap-3 shrink-0">
-          <div className="flex items-center flex-wrap gap-2 text-xs">
+        <div className="px-3 sm:px-6 py-3 bg-[#FFF9F0] border-b border-[#F5E6D0] flex items-center flex-wrap justify-between gap-3 shrink-0">
+          <div className="grid w-full gap-2.5 text-xs whitespace-nowrap sm:w-auto sm:flex sm:items-center sm:flex-wrap sm:gap-2">
             {/* 导出范围：榜单前列 vs 定位到我军 */}
-            <div className="inline-flex items-center rounded-full bg-white border border-[#EED8BE] p-0.5">
+            <div className="grid grid-cols-2 sm:inline-flex items-center rounded-full bg-white border border-[#EED8BE] p-0.5">
               <button
                 type="button"
                 onClick={() => setRangeMode('top')}
-                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-bold transition cursor-pointer ${
+                className={`inline-flex items-center justify-center gap-1 px-1 py-2 sm:px-2.5 sm:py-1 rounded-full font-bold transition cursor-pointer ${
                   rangeMode === 'top'
                     ? 'bg-[#D87245] text-white'
                     : 'text-[#7D5A44] hover:text-[#4A2E1B]'
@@ -217,7 +217,7 @@ export function PosterModal({
                     ? `以「${myUnionName || `#${myUnionId}`}」为中心截取前后名次生成战报`
                     : '请先绑定我的军队'
                 }
-                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-bold transition cursor-pointer ${
+                className={`inline-flex items-center justify-center gap-1 px-1 py-2 sm:px-2.5 sm:py-1 rounded-full font-bold transition cursor-pointer ${
                   rangeMode === 'around_my'
                     ? 'bg-[#D87245] text-white'
                     : 'text-[#7D5A44] hover:text-[#4A2E1B]'
@@ -228,63 +228,68 @@ export function PosterModal({
               </button>
             </div>
 
-            <div className="h-4 w-px bg-[#EAD6BE] mx-0.5" />
+            <div className="hidden sm:block h-4 w-px bg-[#EAD6BE] mx-0.5" />
 
-            <span className="text-[#8C6B53] font-semibold">
-              {rangeMode === 'around_my' ? '截取条数' : '展示数量'}
-            </span>
-            {[10, 20, 30, 50].map(n => (
+            <div className="grid grid-cols-[auto_repeat(4,minmax(0,1fr))] items-center gap-1 sm:flex sm:gap-2">
+              <span className="text-[#8C6B53] font-semibold">
+                {rangeMode === 'around_my' ? '截取条数' : '展示数量'}
+              </span>
+              {[10, 20, 30, 50].map(n => (
+                <button
+                  key={n}
+                  aria-pressed={topN === n}
+                  type="button"
+                  onClick={() => setTopN(n)}
+                  className={`px-0 py-2 sm:px-2.5 sm:py-1 rounded-full font-bold cursor-pointer transition ${
+                    topN === n
+                      ? 'bg-[#F7BA6A] border border-transparent text-[#5C2B0C]'
+                      : 'bg-white border border-[#EED8BE] text-[#7D5A44] hover:text-[#4A2E1B]'
+                  }`}
+                >
+                  {rangeMode === 'around_my' ? `${n} 条` : `Top ${n}`}
+                </button>
+              ))}
+            </div>
+
+            <div className="hidden sm:block h-4 w-px bg-[#EAD6BE] mx-0.5" />
+
+            <div className="flex items-center gap-1.5 sm:gap-2">
               <button
-                key={n}
                 type="button"
-                onClick={() => setTopN(n)}
-                className={`px-2.5 py-1 rounded-full font-bold cursor-pointer transition ${
-                  topN === n
-                    ? 'bg-[#F7BA6A] text-[#5C2B0C]'
-                    : 'bg-white border border-[#EED8BE] text-[#7D5A44] hover:text-[#4A2E1B]'
-                }`}
+                onClick={() => setTheme(t => (t === 'dark' ? 'light' : 'dark'))}
+                className="inline-flex items-center gap-1.5 px-2 py-2 sm:px-2.5 sm:py-1 rounded-full border border-[#EED8BE] bg-white text-[#6E4B32] font-semibold hover:bg-[#FFFBF2] cursor-pointer"
               >
-                {rangeMode === 'around_my' ? `${n} 条` : `Top ${n}`}
+                {theme === 'dark' ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
+                {theme === 'dark' ? '深色版' : '浅色版'}
               </button>
-            ))}
 
-            <div className="h-4 w-px bg-[#EAD6BE] mx-0.5" />
+              <button
+                type="button"
+                onClick={() => setCompactNumbers(v => !v)}
+                className="px-2 py-2 sm:px-2.5 sm:py-1 rounded-full border border-[#EED8BE] bg-white text-[#6E4B32] font-semibold hover:bg-[#FFFBF2] cursor-pointer"
+              >
+                {compactNumbers ? '单位：万/亿' : '单位：精确值'}
+              </button>
 
-            <button
-              type="button"
-              onClick={() => setTheme(t => (t === 'dark' ? 'light' : 'dark'))}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[#EED8BE] bg-white text-[#6E4B32] font-semibold hover:bg-[#FFFBF2] cursor-pointer"
-            >
-              {theme === 'dark' ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
-              {theme === 'dark' ? '深色版' : '浅色版'}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setCompactNumbers(v => !v)}
-              className="px-2.5 py-1 rounded-full border border-[#EED8BE] bg-white text-[#6E4B32] font-semibold hover:bg-[#FFFBF2] cursor-pointer"
-            >
-              {compactNumbers ? '单位：万/亿' : '单位：精确值'}
-            </button>
-
-            {myUnionId && (
-              <label className="inline-flex items-center gap-1.5 text-[#6E4B32] font-medium cursor-pointer ml-1">
-                <input
-                  type="checkbox"
-                  checked={highlightMy}
-                  onChange={e => setHighlightMy(e.target.checked)}
-                  className="rounded accent-[#D87245]"
-                />
-                高亮我军
-              </label>
-            )}
+              {myUnionId && (
+                <label className="inline-flex items-center gap-1.5 text-[#6E4B32] font-medium cursor-pointer ml-auto sm:ml-1">
+                  <input
+                    type="checkbox"
+                    checked={highlightMy}
+                    onChange={e => setHighlightMy(e.target.checked)}
+                    className="size-4 sm:size-3.5 rounded accent-[#D87245]"
+                  />
+                  高亮我军
+                </label>
+              )}
+            </div>
           </div>
 
           <button
             type="button"
             disabled={!previewUrl || loading}
             onClick={handleDownload}
-            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-extrabold bg-[#D87245] hover:bg-[#C45F33] disabled:opacity-50 text-white shadow-sm active:shadow-none transition cursor-pointer"
+            className="inline-flex w-full sm:w-auto items-center justify-center gap-1.5 px-4 py-2.5 sm:py-1.5 rounded-full text-xs font-extrabold bg-[#D87245] hover:bg-[#C45F33] disabled:opacity-50 text-white shadow-sm active:shadow-none transition cursor-pointer"
           >
             <Download className="w-4 h-4" />
             下载高清 PNG
@@ -292,7 +297,7 @@ export function PosterModal({
         </div>
 
         {/* Preview Area */}
-        <div className="flex-1 overflow-y-auto bg-[#F5EAE0] p-6 flex justify-center">
+        <div className="flex-1 overflow-y-auto bg-[#F5EAE0] p-3 sm:p-6 flex justify-center">
           {loading ? (
             <div className="py-20 inline-flex items-center gap-2 text-sm text-[#7D5A44]">
               <Loader2 className="w-4 h-4 animate-spin text-[#D87245]" />

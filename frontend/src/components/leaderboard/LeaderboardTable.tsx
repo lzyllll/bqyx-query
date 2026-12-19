@@ -767,14 +767,14 @@ export function LeaderboardTable({
 
       <section
         ref={tableSectionRef}
-        className="relative z-10 scroll-mt-28 md:scroll-mt-20 rounded-tl-[40px] rounded-tr-[24px] rounded-b-[24px] bg-white border border-[#F5E4CC] shadow-[0_14px_32px_-16px_rgba(160,96,30,0.18)] overflow-hidden"
+        className="relative z-10 scroll-mt-28 md:scroll-mt-20 rounded-tl-[40px] rounded-tr-[24px] rounded-b-[24px] bg-white border border-[#F5E4CC] leaderboard-panel overflow-hidden"
       >
         {/* 可点击收缩/展开顶栏 */}
         {onToggleCollapse && (
           <button
             type="button"
             onClick={onToggleCollapse}
-            className={`w-full px-5 py-3 bg-[#FFF5E6] hover:bg-[#FFEFD8] flex flex-wrap items-center justify-between gap-2 text-left transition cursor-pointer ${
+            className={`w-full px-5 py-3 leaderboard-trim bg-[#FFF5E6] hover:bg-[#FFEFD8] flex flex-wrap items-center justify-between gap-2 text-left transition cursor-pointer ${
               collapsed ? '' : 'border-b border-[#F5E4CC]'
             }`}
           >

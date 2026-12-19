@@ -52,3 +52,13 @@ def test_hourly_chart_through_next_midnight(data_type, has_midnight, expected_fi
     assert data.datasets[0].data[0] == expected_first
     assert data.datasets[0].data[10] is None
     assert data.datasets[0].data[-1] == expected_last
+
+
+def test_union_names_keep_order_and_missing_ids():
+    pool = MagicMock()
+    connection = pool.acquire.return_value.__aenter__.return_value
+    connection.fetch = AsyncMock(return_value=[{"union_id": 8, "name": "星辰"}])
+    with patch("app.services.chart_service.get_pool", return_value=pool):
+        names = asyncio.run(ChartService.union_names("9，8, 9 0 invalid 12"))
+    assert list(names.items()) == [(9, None), (8, "星辰"), (12, None)]
+    assert connection.fetch.await_args.args[1] == [9, 8, 12]

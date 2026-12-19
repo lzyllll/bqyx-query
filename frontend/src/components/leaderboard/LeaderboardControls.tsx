@@ -63,7 +63,7 @@ const RANKING_MODES: Array<{
   {
     id: 'growth',
     label: '贡献增长排名',
-    desc: '自选统计时间，按所选天数贡献增长排名',
+    desc: '按所选时段的贡献增长排名',
     icon: Flame,
   },
   {
@@ -104,7 +104,7 @@ export function LeaderboardControls({
   return (
     <div className="relative">
       <ControlsSideArt />
-      <section className="relative z-10 rounded-tl-[42px] rounded-tr-[24px] rounded-b-[24px] bg-[#FFF6EA] border border-[#F2DEC8] shadow-[0_14px_30px_-14px_rgba(141,75,40,0.22)] overflow-hidden">
+      <section className="relative z-10 rounded-tl-[42px] rounded-tr-[24px] rounded-b-[24px] leaderboard-trim bg-[#FFF6EA] border border-[#F2DEC8] leaderboard-panel overflow-hidden">
         {/* 顶部居中白色波浪凹槽 */}
         <TopWaveNotch fill="#F6EAE0" />
 
@@ -139,59 +139,39 @@ export function LeaderboardControls({
             {RANKING_MODES.map(item => {
               const Icon = item.icon;
               const active = draftMode === item.id;
-              const isTotal = item.id === 'total';
               return (
                 <button
                   key={item.id}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => onDraftModeChange(item.id)}
-                  className={`flex items-center justify-between gap-3 px-4 py-3.5 rounded-tl-[26px] rounded-tr-[16px] rounded-b-[16px] text-left transition cursor-pointer ${
+                  className={`leaderboard-mode flex items-center gap-3 px-3 sm:px-4 py-3.5 rounded-2xl text-left cursor-pointer transition focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#80451E] ${
                     active
-                      ? isTotal
-                        ? 'bg-[#FFE6A8] ring-2 ring-[#F08C2E] shadow-[0_6px_16px_-8px_rgba(240,140,46,0.45)]'
-                        : 'bg-[#FFE1E9] ring-2 ring-[#E65578] shadow-[0_6px_16px_-8px_rgba(230,85,120,0.4)]'
-                      : 'bg-white/90 hover:bg-white shadow-[0_3px_10px_-6px_rgba(140,85,30,0.18)]'
+                      ? 'ring-1 ring-[#B55328]'
+                      : 'bg-[#FFFDFA] ring-1 ring-[#EEDAC0] hover:ring-[#D9A365] hover:bg-[#FFF9EC]'
                   }`}
                 >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span
-                      className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition ${
-                        active
-                          ? isTotal
-                            ? 'bg-[#F08C2E] text-white'
-                            : 'bg-[#E65578] text-white'
-                          : isTotal
-                          ? 'bg-[#FFF0CC] text-[#B8620A]'
-                          : 'bg-[#FFE6EC] text-[#C83758]'
-                      }`}
-                    >
-                      <Icon className="w-4 h-4" />
-                    </span>
-                    <div className="min-w-0">
-                      <div
-                        className={`text-sm font-extrabold ${
-                          active ? 'text-[#4A2E1B]' : 'text-[#5C3D28]'
-                        }`}
-                      >
-                        {item.label}
-                      </div>
-                      <div className="text-xs text-[#8C6B53] truncate mt-0.5">
-                        {item.desc}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Radio check indicator */}
                   <span
-                    className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition ${
-                      active
-                        ? isTotal
-                          ? 'bg-[#F08C2E] text-white'
-                          : 'bg-[#E65578] text-white'
-                        : 'border border-[#DFC7A7] bg-white'
+                    className={`size-10 rounded-xl flex items-center justify-center shrink-0 transition ${
+                      active ? 'bg-[#F7BA6A] text-[#582608]' : 'bg-[#FFF0CF] text-[#99531C]'
                     }`}
                   >
-                    {active && <Check className="w-3 h-3 stroke-[3]" />}
+                    <Icon className="size-5" />
+                  </span>
+                  <span className="flex-1 min-w-0">
+                    <span className={`block text-sm font-extrabold ${active ? 'text-white' : 'text-[#4A2E1B]'}`}>
+                      {item.label}
+                    </span>
+                    <span className={`block text-xs mt-1 ${active ? 'text-[#FFF5E9]' : 'text-[#795339]'}`}>
+                      {item.desc}
+                    </span>
+                  </span>
+                  <span
+                    className={`size-5 rounded-full flex items-center justify-center shrink-0 transition ${
+                      active ? 'bg-[#F7BA6A] text-[#582608]' : 'border border-[#DFC7A7] bg-white'
+                    }`}
+                  >
+                    {active && <Check className="size-3 stroke-[3]" />}
                   </span>
                 </button>
               );
