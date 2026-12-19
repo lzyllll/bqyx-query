@@ -1,0 +1,133 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+ * Refactoring UI + Naive-UI-Inspired Lively Design System (Tailwind v4 @theme)
+ *
+ * Four joyful flat color families:
+ *   Primary (Emerald Jade) · Warning (Sunny Yellow-Gold)
+ *   Danger (Coral Red)     · Info (Vibrant Sky Blue)
+ * paired with warm ivory neutrals + subtle Hero-Pattern dot texture (§8.3.2).
+ * ------------------------------------------------------------------------- */
+
+@theme {
+  /* --- Primary: Naive UI fresh emerald-jade --- */
+  --color-primary-50:  #f5fffb;
+  --color-primary-100: #e8fff7;
+  --color-primary-200: #9cf7d6;
+  --color-primary-300: #5ee2b1;
+  --color-primary-400: #2ac284;
+  --color-primary-500: #138548;
+  --color-primary-600: #0e7739;
+  --color-primary-700: #0a682b;
+  --color-primary-800: #065a1f;
+  --color-primary-900: #024b18;
+
+  /* --- Neutral: warm airy ivory & warm charcoal --- */
+  --color-neutral-50:  #fcfcfb;
+  --color-neutral-100: #f9f8f5;
+  --color-neutral-200: #e5e3dd;
+  --color-neutral-300: #cac7bf;
+  --color-neutral-400: #9b9890;
+  --color-neutral-500: #7b776f;
+  --color-neutral-600: #66625c;
+  --color-neutral-700: #514d48;
+  --color-neutral-800: #3b3935;
+  --color-neutral-900: #262421;
+
+  /* --- Info: Naive UI vibrant sky-blue --- */
+  --color-info-50:  #f4fbff;
+  --color-info-100: #ebf8ff;
+  --color-info-200: #ade1ff;
+  --color-info-400: #3ea9f4;
+  --color-info-500: #1474e1;
+  --color-info-600: #0c58c7;
+  --color-info-700: #063fad;
+
+  /* --- Success: aligned with fresh emerald --- */
+  --color-success-100: #e8fff7;
+  --color-success-200: #9cf7d6;
+  --color-success-400: #2ac284;
+  --color-success-500: #138548;
+  --color-success-600: #0e7739;
+  --color-success-700: #0a682b;
+
+  /* --- Warning: sunny lively yellow-gold --- */
+  --color-warning-50:  #fffef5;
+  --color-warning-100: #fff8d6;
+  --color-warning-200: #ffea8a;
+  --color-warning-400: #f7be2c;
+  --color-warning-500: #e89610;
+  --color-warning-600: #cc7406;
+  --color-warning-800: #8f3c00;
+
+  /* --- Danger: vibrant coral red --- */
+  --color-danger-50:   #fff6f8;
+  --color-danger-100:  #ffe8ee;
+  --color-danger-200:  #fdb3c6;
+  --color-danger-400:  #ee536f;
+  --color-danger-500:  #d03050;
+  --color-danger-600:  #b5233f;
+  --color-danger-700:  #99192f;
+
+  /* --- Accent: warm lively tangerine orange (for orange-white striped table) --- */
+  --color-accent-50:   #fff7ed;
+  --color-accent-100:  #ffedd5;
+  --color-accent-200:  #fed7aa;
+  --color-accent-400:  #fb923c;
+
+  /* --- Semantic surface, text & border aliases --- */
+  --color-surface:        #f6eae0;
+  --color-surface-raised: #ffffff;
+  --color-surface-sunken: #ecdcd0;
+  --color-ink:            #262421;
+  --color-ink-secondary:  #514d48;
+  --color-ink-muted:      #66625c;
+  --color-border:         #eceae3;
+  --color-border-strong:  #dbd8cf;
+
+  /* --- Elevation: 5-step vertical-only light-from-above (§6.2.1 & §6.3) --- */
+  --shadow-xs:    0 1px 2px rgba(38, 36, 33, 0.05);
+  --shadow-sm:    0 1px 3px rgba(38, 36, 33, 0.07), 0 1px 2px rgba(38, 36, 33, 0.04);
+  --shadow-md:    0 4px 12px rgba(38, 36, 33, 0.08), 0 2px 4px rgba(38, 36, 33, 0.04);
+  --shadow-lg:    0 10px 24px rgba(38, 36, 33, 0.11), 0 3px 6px rgba(38, 36, 33, 0.04);
+  --shadow-xl:    0 18px 38px rgba(38, 36, 33, 0.16);
+  --shadow-inner: inset 0 1px 3px rgba(38, 36, 33, 0.07);
+}
+
+@layer base {
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background-color: #f6eae0;
+    /* Warm terracotta-cocoa milk-tea organic geometric illustration pattern */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cpath d='M14 38A14 14 0 0 1 42 38' stroke='%238d4b28' stroke-opacity='0.14' stroke-width='2' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='28' cy='34' r='2.8' fill='%23d87245' fill-opacity='0.16'/%3E%3Cpath d='M118 16C128 20 130 32 118 40C106 32 108 20 118 16Z' fill='%23d87245' fill-opacity='0.10' stroke='%238d4b28' stroke-opacity='0.14' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M118 20V37' stroke='%238d4b28' stroke-opacity='0.13' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M78 68L80.5 75.5L88 78L80.5 80.5L78 88L75.5 80.5L68 78L75.5 75.5Z' fill='%23d87245' fill-opacity='0.15'/%3E%3Cpath d='M12 114Q18 107 24 114T36 114T48 114' stroke='%238d4b28' stroke-opacity='0.14' stroke-width='2' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='122' cy='118' r='13' stroke='%238d4b28' stroke-opacity='0.13' stroke-width='1.8' stroke-dasharray='4 4' fill='none'/%3E%3Ccircle cx='122' cy='118' r='4.8' fill='%238d4b28' fill-opacity='0.14'/%3E%3Crect x='67' y='132' width='11' height='11' rx='3' transform='rotate(45 72.5 137.5)' stroke='%23d87245' stroke-opacity='0.15' stroke-width='1.6' fill='%23f7ba6a' fill-opacity='0.14'/%3E%3Cpath d='M138 64A7 7 0 0 1 148 74' stroke='%238d4b28' stroke-opacity='0.14' stroke-width='1.8' stroke-linecap='round' fill='none'/%3E%3C/svg%3E");
+    color: var(--color-ink);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.card-raised {
+  background-color: var(--color-surface-raised);
+  box-shadow: var(--shadow-sm);
+  border-radius: 0.5rem;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d7c4ac;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #bf9f7b;
+}

@@ -1,0 +1,35 @@
+# 依赖项
+# 忽略所有通过 npm install 安装的包
+node_modules/
+
+# 配置文件
+# 忽略包含敏感信息和环境变量的文件
+.env
+
+# 日志文件
+# 忽略应用生成的日志文件
+logs/
+
+# 临时文件和目录
+# 忽略用于调试的目录和文件
+debug/
+/data/
+materials/
+
+# 测试脚本
+# 忽略包含敏感信息的特定测试脚本
+scripts/test*
+
+# 编译后的脚本
+dist/
+
+# 未处理的原始武器数据
+src/data/archive/resource/arms/*
+src/data/archive/resource/armsSkill/*
+
+# Python / uv 后端虚拟环境与缓存
+backend/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
