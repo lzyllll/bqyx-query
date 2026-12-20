@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Plus, Search, Shield, X } from 'lucide-react';
 import { fetchChartUnionNames, searchUnionsApi } from '../../api/client';
+import { cachedUnionName, matchCachedUnions, type UnionName as Army } from '../../api/unionNames';
 
-type Army = { unionId: number; name: string | null };
 const LIMIT = 20;
 
 interface PickerProps {
@@ -19,7 +19,7 @@ function parseIds(value: string) {
 }
 
 async function findOptions(mode: PickerProps['mode'], keyword: string, shortcuts: string, signal: AbortSignal): Promise<Army[]> {
-  if (!keyword) return shortcuts ? fetchChartUnionNames(shortcuts, signal) : [];
+  if (!keyword) return shortcuts ? fetchChartUnionNames(parseIds(shortcuts), signal) : [];
   if (mode === 'name') {
     const rows = await searchUnionsApi(keyword, 50, signal);
     // The shared search also returns partial ID matches for numeric names.
@@ -27,7 +27,7 @@ async function findOptions(mode: PickerProps['mode'], keyword: string, shortcuts
   }
   const ids = parseIds(keyword);
   if (/^[\d,，\s]+$/.test(keyword) && ids.length > 1) {
-    return fetchChartUnionNames(ids.slice(0, LIMIT).join(','), signal);
+    return fetchChartUnionNames(ids.slice(0, LIMIT), signal);
   }
   const rows = await searchUnionsApi(keyword, LIMIT, signal);
   const id = ids[0];
@@ -60,7 +60,7 @@ export function UnionPicker({ mode, value, onChange, myUnionId, favoriteIds }: P
   useEffect(() => {
     if (!value) return;
     const controller = new AbortController();
-    fetchChartUnionNames(value, controller.signal)
+    fetchChartUnionNames(parseIds(value).slice(0, LIMIT), controller.signal)
       .then(rows => { if (!controller.signal.aborted) remember(rows); })
       .catch(() => { /* Keep the IDs usable if the name lookup is unavailable. */ });
     return () => controller.abort();
@@ -69,7 +69,8 @@ export function UnionPicker({ mode, value, onChange, myUnionId, favoriteIds }: P
   useEffect(() => {
     if (!open) return;
     const controller = new AbortController();
-    setResults(null);
+    const cached = keyword ? matchCachedUnions(keyword, mode) : [];
+    setResults(cached.length ? cached : null);
     setFailed(false);
     const timer = window.setTimeout(async () => {
       try {
@@ -78,7 +79,7 @@ export function UnionPicker({ mode, value, onChange, myUnionId, favoriteIds }: P
         remember(rows);
         setResults(rows);
       } catch {
-        if (!controller.signal.aborted) setFailed(true);
+        if (!controller.signal.aborted && !cached.length) setFailed(true);
       }
     }, keyword ? 280 : 0);
     return () => {
@@ -102,7 +103,7 @@ export function UnionPicker({ mode, value, onChange, myUnionId, favoriteIds }: P
         type="button"
         aria-haspopup="dialog"
         aria-label={`选择军队，已选 ${ids.length} 支`}
-        title={ids.map(id => `${names[id] || '军队'} #${id}`).join('、')}
+        title={ids.map(id => `${cachedUnionName(id) || names[id] || '军队'} #${id}`).join('、')}
         onClick={() => {
           setDraft(ids);
           setSearch('');
@@ -117,7 +118,7 @@ export function UnionPicker({ mode, value, onChange, myUnionId, favoriteIds }: P
             <span key={id} className={`inline-flex min-w-0 max-w-full items-center gap-1 bg-surface rounded-lg px-2 py-1 ${
               index === 0 ? '' : index === 1 ? 'sm:@max-[340px]:hidden' : 'sm:hidden'
             }`}>
-              <strong className="truncate text-ink">{names[id] || '军队'}</strong>
+              <strong className="truncate text-ink">{cachedUnionName(id) || names[id] || '军队'}</strong>
               <span className="shrink-0 text-ink-muted">#{id}</span>
             </span>
           ))}
@@ -158,7 +159,7 @@ export function UnionPicker({ mode, value, onChange, myUnionId, favoriteIds }: P
               {selected.map(id => (
                 <button type="button" key={id} onClick={() => toggle(id)} aria-label={`移除 ${id}`}
                   className="inline-flex items-center max-w-full gap-1 rounded-lg px-2 py-1.5 text-xs bg-primary-100 text-primary-700 cursor-pointer">
-                  <strong className="truncate">{names[id]}</strong>#{id}<X size={13} />
+                  <strong className="truncate">{cachedUnionName(id) || names[id]}</strong>#{id}<X size={13} />
                 </button>
               ))}
             </div>

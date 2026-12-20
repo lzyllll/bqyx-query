@@ -1,3 +1,4 @@
+import { cachedUnionName, rememberUnionNames, type UnionName } from './unionNames';
 import type {
   AnalyticsOverviewResponse,
   ChartDataResponse,
@@ -99,7 +100,7 @@ export interface FetchRankParams {
   myUnionId?: number | null;
 }
 
-export function fetchRankBoard(params: FetchRankParams, signal?: AbortSignal): Promise<RankBoardResponse> {
+export async function fetchRankBoard(params: FetchRankParams, signal?: AbortSignal): Promise<RankBoardResponse> {
   const sp = new URLSearchParams();
   sp.set('period', params.period);
   if (params.date) sp.set('date', params.date);
@@ -119,28 +120,37 @@ export function fetchRankBoard(params: FetchRankParams, signal?: AbortSignal): P
   if (params.topLimit && params.topLimit > 0) sp.set('topLimit', String(params.topLimit));
   if (params.unionIds && params.unionIds.length > 0) sp.set('unionIds', params.unionIds.join(','));
   if (params.myUnionId && params.myUnionId > 0) sp.set('myUnionId', String(params.myUnionId));
-  return fetchJson<RankBoardResponse>(`/api/rank?${sp.toString()}`, signal);
+  const board = await fetchJson<RankBoardResponse>(`/api/rank?${sp.toString()}`, signal);
+  rememberUnionNames([...board.items, ...(board.topThree ?? []), ...(board.myUnionItem ? [board.myUnionItem] : [])]);
+  return board;
 }
 
-export function fetchChartUnionNames(ids: string, signal: AbortSignal) {
-  const params = new URLSearchParams({ ids });
-  return fetchJson<Array<{ unionId: number; name: string | null }>>(
-    `/api/charts/union-names?${params}`, signal
-  );
+export async function fetchChartUnionNames(ids: number[], signal: AbortSignal) {
+  const missing = ids.filter(id => !cachedUnionName(id));
+  if (missing.length) {
+    const params = new URLSearchParams({ ids: missing.join(',') });
+    const rows = await fetchJson<UnionName[]>(`/api/charts/union-names?${params}`, signal);
+    rememberUnionNames(rows);
+  }
+  return ids.map(unionId => ({ unionId, name: cachedUnionName(unionId) }));
 }
 
-export function searchUnionsApi(q: string, limit = 15, signal?: AbortSignal): Promise<UnionSearchItem[]> {
+export async function searchUnionsApi(q: string, limit = 15, signal?: AbortSignal): Promise<UnionSearchItem[]> {
   const sp = new URLSearchParams({ q, limit: String(limit) });
-  return fetchJson<UnionSearchItem[]>(`/api/unions/search?${sp.toString()}`, signal);
+  const rows = await fetchJson<UnionSearchItem[]>(`/api/unions/search?${sp.toString()}`, signal);
+  rememberUnionNames(rows);
+  return rows;
 }
 
-export function fetchUnionDetail(
+export async function fetchUnionDetail(
   unionId: number,
   days = 30,
   hours = 24,
   signal?: AbortSignal
 ): Promise<UnionDetailResponse> {
-  return fetchJson<UnionDetailResponse>(`/api/unions/${unionId}/detail?days=${days}&hours=${hours}`, signal);
+  const detail = await fetchJson<UnionDetailResponse>(`/api/unions/${unionId}/detail?days=${days}&hours=${hours}`, signal);
+  rememberUnionNames([detail.profile]);
+  return detail;
 }
 
 export function fetchUnionHourly(unionId: number, hours: number, signal: AbortSignal) {
@@ -208,8 +218,10 @@ function buildChartQueryString(params: FetchChartParams): string {
   return sp.toString();
 }
 
-export function fetchChartData(params: FetchChartParams, signal?: AbortSignal): Promise<ChartDataResponse> {
-  return fetchJson<ChartDataResponse>(`/api/charts/union-data?${buildChartQueryString(params)}`, signal);
+export async function fetchChartData(params: FetchChartParams, signal?: AbortSignal): Promise<ChartDataResponse> {
+  const chart = await fetchJson<ChartDataResponse>(`/api/charts/union-data?${buildChartQueryString(params)}`, signal);
+  rememberUnionNames(chart.datasets.flatMap(d => d.unionId ? [{ unionId: d.unionId, name: d.label }] : []));
+  return chart;
 }
 
 export function exportChartDataExcel(params: FetchChartParams): Promise<void> {

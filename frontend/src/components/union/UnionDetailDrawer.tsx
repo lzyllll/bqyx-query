@@ -364,6 +364,7 @@ export function UnionDetailDrawer({
                 key={detail.profile.unionId}
                 unionId={detail.profile.unionId}
                 points={detail.hourlyActivity}
+                daily={detail.recentDaily}
               />
             </>
           ) : null}
