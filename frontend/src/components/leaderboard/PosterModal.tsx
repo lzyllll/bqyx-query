@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Crosshair,
   Download,
@@ -54,6 +54,21 @@ export function PosterModal({
   const [loading, setLoading] = useState<boolean>(false);
   const [notice, setNotice] = useState<string | null>(null);
 
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  // 原生模态层独立于页面的层叠上下文，避免被吸顶导航遮住。
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!open || !dialog) return;
+    dialog.showModal();
+    const previous = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    return () => {
+      dialog.close();
+      document.documentElement.style.overflow = previous;
+    };
+  }, [open]);
+
   // 若解绑了我军，自动回退到榜单前列模式
   useEffect(() => {
     if (!myUnionId && rangeMode === 'around_my') {
@@ -72,20 +87,24 @@ export function PosterModal({
     setNotice(null);
     fetchPosterItems(topN, rangeMode, controller.signal)
       .then(list => {
+        if (controller.signal.aborted) return;
         setFetchedItems(list);
         if (rangeMode === 'around_my' && list.length === 0) {
           setNotice('当前榜单前 2000 名中暂未找到已绑定的我军记录。');
         }
       })
       .catch(err => {
-        if ((err as Error).name !== 'AbortError') {
+        if (!controller.signal.aborted && (err as Error).name !== 'AbortError') {
           setFetchedItems(items);
         }
       })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
     return () => controller.abort();
   }, [open, topN, rangeMode, fetchPosterItems, items]);
 
+  const generating = Boolean(fetchPosterItems && (loading || fetchedItems === null));
   const effectiveItems = fetchedItems ?? items;
   const effectiveRankMap = useMemo(() => {
     const map = new Map<number, number>(globalRankMap);
@@ -100,7 +119,7 @@ export function PosterModal({
   }, [effectiveItems, globalRankMap]);
 
   const previewUrl = useMemo(() => {
-    if (!open || effectiveItems.length === 0) return '';
+    if (!open || generating || effectiveItems.length === 0) return '';
     return renderLeaderboardPosterDataUrl({
       items: effectiveItems,
       globalRankMap: effectiveRankMap,
@@ -115,6 +134,7 @@ export function PosterModal({
     });
   }, [
     open,
+    generating,
     effectiveItems,
     effectiveRankMap,
     rankingMode,
@@ -169,36 +189,43 @@ export function PosterModal({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#2A1B0E]/45 backdrop-blur-[2px] p-2 sm:p-4"
-      onClick={onClose}
+    <dialog
+      ref={dialogRef}
+      aria-labelledby="poster-title"
+      className="poster-dialog"
+      onCancel={e => {
+        e.preventDefault();
+        onClose();
+      }}
+      onClick={e => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
-      <div
-        className="w-full max-w-4xl max-h-[94dvh] sm:max-h-[90dvh] rounded-tl-[32px] rounded-tr-[20px] rounded-b-[20px] bg-[#FFFDF9] border border-[#F2DEC8] shadow-xl flex flex-col overflow-hidden"
-        onClick={e => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div className="px-4 py-3 sm:px-6 sm:py-4 bg-[#FFF4E0] border-b border-[#F2DEC8] flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-2.5">
-            <ImageIcon className="w-5 h-5 text-[#D87245]" />
-            <h3 className="text-sm sm:text-base font-extrabold text-[#4A2E1B]">导出排行榜战报长图 (PNG)</h3>
+      <div className="flex h-full min-h-0 flex-col">
+        <div className="poster-heading flex shrink-0 items-center gap-2.5 px-3 py-2 sm:px-5 sm:py-3">
+          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#D87245] text-white shadow-sm">
+            <ImageIcon className="size-5" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 id="poster-title" className="text-base font-extrabold text-[#4A2E1B]">战报长图</h2>
+            <p className="truncate text-xs text-[#855335]">{dateRange || '排行榜预览'}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-full text-[#7D5A44] hover:text-[#4A2E1B] hover:bg-white/80 cursor-pointer"
+            className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1 rounded-full border border-[#E7BD9B] bg-white px-3 text-sm font-bold text-[#763916] shadow-sm hover:bg-[#FFF7EB]"
           >
-            <X className="w-5 h-5" />
+            <X aria-hidden="true" className="size-4" />关闭
           </button>
         </div>
 
-        {/* Options Toolbar */}
-        <div className="px-3 sm:px-6 py-3 bg-[#FFF9F0] border-b border-[#F5E6D0] flex items-center flex-wrap justify-between gap-3 shrink-0">
-          <div className="grid w-full gap-2.5 text-xs whitespace-nowrap sm:w-auto sm:flex sm:items-center sm:flex-wrap sm:gap-2">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          <div className="grid gap-2 border-b border-[#EEDAC3] bg-[#FFFBF5] px-3 py-3 text-xs whitespace-nowrap sm:flex sm:flex-wrap sm:items-center sm:gap-3 sm:px-5">
             {/* 导出范围：榜单前列 vs 定位到我军 */}
             <div className="grid grid-cols-2 sm:inline-flex items-center rounded-full bg-white border border-[#EED8BE] p-0.5">
               <button
                 type="button"
+                aria-pressed={rangeMode === 'top'}
                 onClick={() => setRangeMode('top')}
                 className={`inline-flex items-center justify-center gap-1 px-1 py-2 sm:px-2.5 sm:py-1 rounded-full font-bold transition cursor-pointer ${
                   rangeMode === 'top'
@@ -211,6 +238,7 @@ export function PosterModal({
               </button>
               <button
                 type="button"
+                aria-pressed={rangeMode === 'around_my'}
                 onClick={handleSelectAroundMy}
                 title={
                   myUnionId
@@ -228,7 +256,7 @@ export function PosterModal({
               </button>
             </div>
 
-            <div className="hidden sm:block h-4 w-px bg-[#EAD6BE] mx-0.5" />
+            <div className="hidden lg:block h-4 w-px bg-[#EAD6BE] mx-0.5" />
 
             <div className="grid grid-cols-[auto_repeat(4,minmax(0,1fr))] items-center gap-1 sm:flex sm:gap-2">
               <span className="text-[#8C6B53] font-semibold">
@@ -251,9 +279,9 @@ export function PosterModal({
               ))}
             </div>
 
-            <div className="hidden sm:block h-4 w-px bg-[#EAD6BE] mx-0.5" />
+            <div className="hidden lg:block h-4 w-px bg-[#EAD6BE] mx-0.5" />
 
-            <div className="flex items-center gap-1.5 sm:gap-2">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
               <button
                 type="button"
                 onClick={() => setTheme(t => (t === 'dark' ? 'light' : 'dark'))}
@@ -285,39 +313,39 @@ export function PosterModal({
             </div>
           </div>
 
+          <div className="poster-preview" aria-busy={generating}>
+            {generating ? (
+              <div role="status" className="grid justify-items-center gap-3 py-10 text-center text-sm font-semibold text-[#784628]">
+                <span className="grid size-12 place-items-center rounded-2xl bg-white shadow-sm">
+                  <Loader2 className="size-6 animate-spin text-[#D87245]" />
+                </span>
+                {rangeMode === 'around_my' ? '正在生成我军周边战报…' : `正在生成 Top ${topN} 战报…`}
+              </div>
+            ) : previewUrl ? (
+              <img src={previewUrl} alt="战报预览" className="mx-auto h-auto w-full rounded-xl shadow-md" />
+            ) : (
+              <p role="status" className="py-10 text-center text-sm text-[#7D5A44]">
+                {notice || '当前无可导出的榜单数据'}
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-[#EAD3BC] bg-[#FFFDF9] px-3 py-2.5 sm:px-5">
+          <span className="hidden text-xs text-[#855335] sm:block">
+            {previewUrl && 'PNG 长图 · 高清原图'}
+          </span>
           <button
             type="button"
-            disabled={!previewUrl || loading}
+            disabled={!previewUrl || generating}
             onClick={handleDownload}
-            className="inline-flex w-full sm:w-auto items-center justify-center gap-1.5 px-4 py-2.5 sm:py-1.5 rounded-full text-xs font-extrabold bg-[#D87245] hover:bg-[#C45F33] disabled:opacity-50 text-white shadow-sm active:shadow-none transition cursor-pointer"
+            className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#C85D30] px-6 text-sm font-bold text-white shadow-sm transition hover:bg-[#B44D23] disabled:cursor-default disabled:opacity-55 sm:w-auto"
           >
-            <Download className="w-4 h-4" />
+            <Download className="size-4" />
             下载高清 PNG
           </button>
         </div>
-
-        {/* Preview Area */}
-        <div className="flex-1 overflow-y-auto bg-[#F5EAE0] p-3 sm:p-6 flex justify-center">
-          {loading ? (
-            <div className="py-20 inline-flex items-center gap-2 text-sm text-[#7D5A44]">
-              <Loader2 className="w-4 h-4 animate-spin text-[#D87245]" />
-              {rangeMode === 'around_my'
-                ? `正在定位「${myUnionName || `#${myUnionId}`}」周边 ${topN} 条并生成高清长图...`
-                : `正在拉取 Top ${topN} 榜单并生成高清长图...`}
-            </div>
-          ) : previewUrl ? (
-            <img
-              src={previewUrl}
-              alt="战报预览"
-              className="max-w-full h-auto rounded-xl shadow-lg self-start"
-            />
-          ) : (
-            <div className="py-20 text-sm text-[#7D5A44]">
-              {notice || '当前无可导出的榜单数据'}
-            </div>
-          )}
-        </div>
       </div>
-    </div>
+    </dialog>
   );
 }

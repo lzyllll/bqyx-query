@@ -767,7 +767,7 @@ export function LeaderboardTable({
 
       <section
         ref={tableSectionRef}
-        className="relative z-10 scroll-mt-28 md:scroll-mt-20 rounded-tl-[40px] rounded-tr-[24px] rounded-b-[24px] bg-white border border-[#F5E4CC] leaderboard-panel overflow-hidden"
+        className="relative z-10 scroll-mt-14 md:scroll-mt-20 rounded-tl-[40px] rounded-tr-[24px] rounded-b-[24px] bg-white border border-[#F5E4CC] leaderboard-panel overflow-hidden"
       >
         {/* 可点击收缩/展开顶栏 */}
         {onToggleCollapse && (

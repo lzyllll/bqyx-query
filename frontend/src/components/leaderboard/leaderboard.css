@@ -1,3 +1,37 @@
+.poster-dialog {
+  --gap-y: max(10px, env(safe-area-inset-top), env(safe-area-inset-bottom));
+  --gap-x: max(10px, env(safe-area-inset-left), env(safe-area-inset-right));
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(56rem, 100% - 2 * var(--gap-x));
+  height: min(90vh, 100vh - 2 * var(--gap-y));
+  height: min(94dvh, 100dvh - 2 * var(--gap-y));
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #f2dec8;
+  border-radius: 22px;
+  background: #f8ecde;
+  box-shadow: 0 22px 72px #32180442;
+}
+
+.poster-dialog::backdrop {
+  background: rgb(48 26 14 / 55%);
+  backdrop-filter: blur(3px);
+}
+
+.poster-heading {
+  background: #fff1db url("./honey.svg") right center / 240px auto no-repeat;
+  border-bottom: 1px solid #f0d6b6;
+}
+
+.poster-preview {
+  padding: clamp(10px, 2vw, 22px);
+  background: radial-gradient(#d2a77e55 0.85px, transparent 1px) 0 0 / 12px 12px;
+}
+
 .leaderboard-panel {
   box-shadow:
     0 2px 3px rgb(113 59 19 / 7%),
