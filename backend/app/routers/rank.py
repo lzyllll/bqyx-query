@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse
 
 from app.services.analytics_service import track_event_async
 from app.services.rank_service import VALID_PERIODS, RankPageQuery, RankService
+from app.services.snapshot_gaps import get_snapshot_gaps
 
 router = APIRouter(prefix="/api", tags=["rank"])
 
@@ -33,6 +34,11 @@ def _parse_union_ids(raw: str | None) -> tuple[int, ...]:
 async def get_rank_meta(refresh: str | None = Query(default=None)):
     meta = await RankService.get_latest_snapshot_meta(force_refresh=_parse_bool(refresh))
     return {"success": True, "data": meta.model_dump()}
+
+
+@router.get("/rank/gaps")
+async def rank_gaps():
+    return {"success": True, "data": await get_snapshot_gaps()}
 
 
 @router.get("/rank")

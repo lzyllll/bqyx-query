@@ -20,6 +20,7 @@ import type {
 import {
   diffDateDays,
   formatGrowthDaysLabel,
+  formatSnapshotRange,
   getCstDateStr,
   getPresetDateRange,
 } from '../../utils/format';
@@ -52,6 +53,10 @@ interface RankQueryConfig {
   preset: TimePreset;
   startDate: string;
   endDate: string;
+}
+
+function todayQuery(date: string): RankQueryConfig {
+  return { mode: 'growth', preset: 'today', startDate: date, endDate: date };
 }
 
 function detectMatchingPreset(
@@ -139,15 +144,7 @@ export function LeaderboardPage({
   const fallbackMin = '2025-12-21';
   const fallbackMax = useMemo(() => getCstDateStr(0), []);
 
-  const initialQuery = useMemo<RankQueryConfig>(() => {
-    const r = getPresetDateRange('this_week', fallbackMin, fallbackMax);
-    return {
-      mode: 'growth',
-      preset: 'this_week',
-      startDate: r.start,
-      endDate: r.end,
-    };
-  }, [fallbackMax]);
+  const initialQuery = todayQuery(snapshotMeta?.maxDate ?? fallbackMax);
 
   // draftQuery：用户正在编辑的条件（修改时不立即查询）
   // committedQuery：点击“查询”后才更新，驱动结果请求与展示
@@ -212,17 +209,7 @@ export function LeaderboardPage({
     syncedSnapshotMetaRef.current = true;
     if (userModifiedDraftRef.current) return;
 
-    const synced = getPresetDateRange(
-      'this_week',
-      syncedMetaSource.minDate,
-      syncedMetaSource.maxDate
-    );
-    const nextCfg: RankQueryConfig = {
-      mode: 'growth',
-      preset: 'this_week',
-      startDate: synced.start,
-      endDate: synced.end,
-    };
+    const nextCfg = todayQuery(syncedMetaSource.maxDate);
     setDraftQuery(nextCfg);
     setCommittedQuery(nextCfg);
   }, [syncedMetaSource]);
@@ -805,7 +792,11 @@ export function LeaderboardPage({
         globalRankMap={globalRankMap}
         rankingMode={committedQuery.mode}
         growthLabel={growthLabel}
-        dateRange={boardData?.meta.dateRange ?? ''}
+        dateRange={boardData
+          ? boardData.meta.period === 'total'
+            ? boardData.meta.endPoint
+            : formatSnapshotRange(boardData.meta.startPoint, boardData.meta.endPoint)
+          : ''}
         myUnionId={myUnion?.unionId ?? null}
         myUnionName={myUnionInfo.item?.name || myUnion?.name}
         onOpenBindMyUnion={onOpenMyUnionModal}

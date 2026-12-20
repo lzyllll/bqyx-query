@@ -21,6 +21,21 @@ interface ApiEnvelope<T> {
   error?: string;
 }
 
+export interface SnapshotGapReport {
+  start: string | null;
+  end: string | null;
+  days: {
+    date: string;
+    first: number;
+    last: number;
+    gaps: { hour: number; status: 'missing' | 'failed' | 'running' }[];
+  }[];
+}
+
+export function fetchSnapshotGaps(signal: AbortSignal) {
+  return fetchJson<SnapshotGapReport>('/api/rank/gaps', signal);
+}
+
 async function fetchJson<T>(url: string, signal?: AbortSignal): Promise<T> {
   const res = await fetch(url, { signal });
   const text = await res.text();

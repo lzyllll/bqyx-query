@@ -164,6 +164,7 @@ export function LeaderboardTable({
 }: LeaderboardTableProps) {
   const [filterPopoverOpen, setFilterPopoverOpen] = useState(false);
   const filterPopoverRef = useRef<HTMLDivElement | null>(null);
+  const filterButtonRef = useRef<HTMLButtonElement | null>(null);
   const tableSectionRef = useRef<HTMLElement | null>(null);
 
   const scrollToTableTop = () => {
@@ -184,12 +185,22 @@ export function LeaderboardTable({
   useEffect(() => {
     if (!filterPopoverOpen) return;
     const handleOutside = (e: MouseEvent) => {
-      if (filterPopoverRef.current && !filterPopoverRef.current.contains(e.target as Node)) {
+      if (filterPopoverRef.current && !e.composedPath().includes(filterPopoverRef.current)) {
         setFilterPopoverOpen(false);
       }
     };
-    document.addEventListener('mousedown', handleOutside);
-    return () => document.removeEventListener('mousedown', handleOutside);
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setFilterPopoverOpen(false);
+        filterButtonRef.current?.focus({ preventScroll: true });
+      }
+    };
+    document.addEventListener('click', handleOutside);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('click', handleOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
   }, [filterPopoverOpen]);
 
   const totalPages = Math.max(1, Math.ceil(totalFilteredCount / pageSize));
@@ -878,30 +889,32 @@ export function LeaderboardTable({
             </button>
           )}
 
-          {/* Collapsible Advanced Filters Popover (shadow-lg §6.2.a) */}
-          <div ref={filterPopoverRef} className="relative">
+          {/* 窄屏让面板直接参与工具栏换行，避免浮窗被榜单边界裁切。 */}
+          <div ref={filterPopoverRef} className="contents lg:relative lg:block">
             <button
+              ref={filterButtonRef}
               type="button"
+              aria-expanded={filterPopoverOpen}
               onClick={() => setFilterPopoverOpen(v => !v)}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition cursor-pointer ${
                 advancedFilterCount > 0 || filterPopoverOpen
-                  ? 'bg-primary-100 text-primary-700 ring-1 ring-inset ring-primary-300'
+                  ? 'bg-[#FFE6BE] text-[#813C18] ring-1 ring-inset ring-[#EEAD62]'
                   : 'border border-border-strong bg-surface-raised text-ink-secondary hover:text-ink hover:bg-surface'
               }`}
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
               更多筛选
               {advancedFilterCount > 0 && (
-                <span className="px-1.5 py-0.5 rounded-full bg-primary-500 text-white text-xs leading-none">
+                <span className="px-1.5 py-0.5 rounded-full bg-[#B55328] text-white text-xs leading-none">
                   {advancedFilterCount}
                 </span>
               )}
             </button>
 
             {filterPopoverOpen && (
-              <div className="absolute left-0 mt-2 w-72 rounded-lg bg-surface-raised shadow-lg ring-1 ring-neutral-900/5 p-5 space-y-4 z-30">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+              <div className="ui-enter w-full min-w-0 basis-full rounded-2xl bg-white shadow-sm ring-1 ring-[#F1D7B9] p-3 space-y-3 lg:absolute lg:left-0 lg:mt-2 lg:w-72 lg:p-5 lg:shadow-lg lg:z-30">
+                <div className="flex items-center gap-2">
+                  <span className="mr-auto text-sm font-bold text-[#75401F]">
                     高级筛选与显示
                   </span>
                   {advancedFilterCount > 0 && (
@@ -915,22 +928,34 @@ export function LeaderboardTable({
                           compactNumbers: true,
                         })
                       }
-                      className="text-xs font-semibold text-primary-600 hover:underline cursor-pointer"
+                      className="py-2 px-1 text-xs font-semibold text-[#B55328] hover:underline cursor-pointer"
                     >
                       重置
                     </button>
                   )}
+                  <button
+                    type="button"
+                    aria-label="关闭更多筛选"
+                    onClick={() => {
+                      setFilterPopoverOpen(false);
+                      filterButtonRef.current?.focus({ preventScroll: true });
+                    }}
+                    className="grid size-8 place-items-center rounded-full bg-[#FFF3E0] text-[#854421] hover:bg-[#FFE6BE] cursor-pointer"
+                  >
+                    <X className="size-4" />
+                  </button>
                 </div>
 
                 <div className="space-y-3 text-xs">
-                  <div>
-                    <label className="block mb-1 font-semibold text-ink-secondary">
+                  <div className="grid items-center gap-1.5 min-[375px]:max-lg:grid-cols-[5.5rem_minmax(0,1fr)]">
+                    <label htmlFor="rank-top-limit" className="block font-semibold text-ink-secondary">
                       名次截取
                     </label>
                     <select
+                      id="rank-top-limit"
                       value={filters.topLimit}
                       onChange={e => onFiltersChange({ topLimit: Number(e.target.value) })}
-                      className="w-full px-3 py-1.5 rounded-md border border-border-strong bg-surface-raised shadow-inner text-ink focus:outline-none focus:border-primary-500"
+                      className="w-full min-w-0 min-h-10 px-2 py-2 rounded-lg border border-[#ECD5B9] bg-[#FFFBF5] text-[#542E17] focus:outline-none focus:border-[#D87245] focus:ring-2 focus:ring-[#F7BA6A]/40"
                     >
                       <option value={0}>全部名次</option>
                       <option value={50}>Top 50</option>
@@ -940,14 +965,15 @@ export function LeaderboardTable({
                     </select>
                   </div>
 
-                  <div>
-                    <label className="block mb-1 font-semibold text-ink-secondary">
+                  <div className="grid items-center gap-1.5 min-[375px]:max-lg:grid-cols-[5.5rem_minmax(0,1fr)]">
+                    <label htmlFor="rank-min-members" className="block font-semibold text-ink-secondary">
                       最低成员人数
                     </label>
                     <select
+                      id="rank-min-members"
                       value={filters.minMembers}
                       onChange={e => onFiltersChange({ minMembers: Number(e.target.value) })}
-                      className="w-full px-3 py-1.5 rounded-md border border-border-strong bg-surface-raised shadow-inner text-ink focus:outline-none focus:border-primary-500"
+                      className="w-full min-w-0 min-h-10 px-2 py-2 rounded-lg border border-[#ECD5B9] bg-[#FFFBF5] text-[#542E17] focus:outline-none focus:border-[#D87245] focus:ring-2 focus:ring-[#F7BA6A]/40"
                     >
                       <option value={0}>不限人数</option>
                       <option value={10}>人数 ≥ 10</option>
@@ -957,18 +983,19 @@ export function LeaderboardTable({
                     </select>
                   </div>
 
-                  <div>
-                    <label className="block mb-1 font-semibold text-ink-secondary">
+                  <div className="grid items-center gap-1.5 min-[375px]:max-lg:grid-cols-[5.5rem_minmax(0,1fr)]">
+                    <label htmlFor="rank-trend" className="block font-semibold text-ink-secondary">
                       军队排名升降
                     </label>
                     <select
+                      id="rank-trend"
                       value={filters.trend}
                       onChange={e =>
                         onFiltersChange({
                           trend: e.target.value as LeaderboardFilterState['trend'],
                         })
                       }
-                      className="w-full px-3 py-1.5 rounded-md border border-border-strong bg-surface-raised shadow-inner text-ink focus:outline-none focus:border-primary-500"
+                      className="w-full min-w-0 min-h-10 px-2 py-2 rounded-lg border border-[#ECD5B9] bg-[#FFFBF5] text-[#542E17] focus:outline-none focus:border-[#D87245] focus:ring-2 focus:ring-[#F7BA6A]/40"
                     >
                       <option value="all">全部走势</option>
                       <option value="up">仅看排名上升 ↑</option>
@@ -983,7 +1010,7 @@ export function LeaderboardTable({
                       onClick={() =>
                         onFiltersChange({ compactNumbers: !filters.compactNumbers })
                       }
-                      className="px-2.5 py-1 rounded-md bg-surface hover:bg-surface-sunken text-ink font-semibold transition cursor-pointer"
+                      className="px-3 py-2.5 rounded-lg bg-[#FFF1D9] hover:bg-[#FFE6BE] text-[#814219] font-semibold transition cursor-pointer"
                     >
                       {filters.compactNumbers ? '万 / 亿简写' : '精确千分位'}
                     </button>

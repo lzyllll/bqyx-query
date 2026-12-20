@@ -30,7 +30,7 @@ FEATURE_CATALOG: list[dict[str, str]] = [
     {"key": "rank:total", "name": "按总贡献排名", "category": "排行榜查询"},
     {"key": "rank:this_week", "name": "本周增长榜", "category": "排行榜查询"},
     {"key": "rank:daily", "name": "昨日 / 单日增长榜", "category": "排行榜查询"},
-    {"key": "rank:today", "name": "今日实时增长榜", "category": "排行榜查询"},
+    {"key": "rank:today", "name": "今日增长榜", "category": "排行榜查询"},
     {"key": "rank:last_1h", "name": "近1小时增长榜", "category": "排行榜查询"},
     {"key": "rank:weekly", "name": "上周 / 周榜", "category": "排行榜查询"},
     {"key": "rank:monthly", "name": "本月 / 月榜", "category": "排行榜查询"},

@@ -416,7 +416,7 @@ class RankService:
             else:
                 start_d, start_h = max_d - timedelta(days=1), 0
                 day_count = 1.0
-            date_range = f"{max_d.isoformat()} {latest_hour:02d}:00 实时总榜"
+            date_range = f"{max_d.isoformat()} {latest_hour:02d}:00 总贡献榜"
 
         elif q.period == "last_1h":
             end_dt = to_cst_dt(max_d, latest_hour)
@@ -431,7 +431,7 @@ class RankService:
                 start_d, start_h = max_d, 0
                 end_d, end_h = max_d, latest_hour
                 day_count = max(latest_hour / 24.0, 1.0 / 24.0)
-                date_range = f"{max_d.isoformat()} 00:00 ~ {latest_hour:02d}:00 (今日实时)"
+                date_range = f"{max_d.isoformat()} 00:00 ~ {latest_hour:02d}:00 (今日增长)"
             else:
                 start_d, start_h = max_d - timedelta(days=1), 0
                 end_d, end_h = max_d, 0
@@ -444,7 +444,7 @@ class RankService:
             if target >= max_d:
                 end_d, end_h = max_d, latest_hour
                 day_count = max(latest_hour / 24.0, 1.0 / 24.0)
-                date_range = f"{target.isoformat()} (实时)"
+                date_range = f"{target.isoformat()} 00:00 ~ {latest_hour:02d}:00"
             else:
                 end_d, end_h = target + timedelta(days=1), 0
                 day_count = 1.0
@@ -467,7 +467,7 @@ class RankService:
             if next_monday > max_d:
                 end_d, end_h = max_d, latest_hour
                 day_count = max(1.0 / 24.0, (end_d - start_d).days + end_h / 24.0)
-                date_range = f"{start_d.isoformat()} ~ {max_d.isoformat()} (本周实时)"
+                date_range = f"{start_d.isoformat()} 00:00 ~ {max_d.isoformat()} {latest_hour:02d}:00"
             else:
                 end_d, end_h = next_monday, 0
                 day_count = max(1.0, float((end_d - start_d).days))
@@ -483,7 +483,7 @@ class RankService:
             if next_first > max_d:
                 end_d, end_h = max_d, latest_hour
                 day_count = max(1.0 / 24.0, (end_d - start_d).days + end_h / 24.0)
-                date_range = f"{ym} ({start_d.isoformat()} ~ {max_d.isoformat()} 实时)"
+                date_range = f"{ym} ({start_d.isoformat()} 00:00 ~ {max_d.isoformat()} {latest_hour:02d}:00)"
             else:
                 end_d, end_h = next_first, 0
                 day_count = max(1.0, float((end_d - start_d).days))
@@ -508,7 +508,7 @@ class RankService:
                 end_d, end_h = max_d, latest_hour
                 day_count = max(1.0 / 24.0, (end_d - start_d).days + end_h / 24.0)
                 date_range = (
-                    f"{sd.isoformat()} (实时)"
+                    f"{sd.isoformat()} 00:00 ~ {latest_hour:02d}:00"
                     if sd == ed
                     else f"{sd.isoformat()} ~ {ed.isoformat()}"
                 )

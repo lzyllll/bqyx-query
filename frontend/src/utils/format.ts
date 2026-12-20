@@ -80,6 +80,14 @@ export function formatMonthDayCn(dateStr: string): string {
   return `${Number(parts[1])}月${Number(parts[2])}日`;
 }
 
+/** 快照时间为北京时间 YYYY-MM-DD HH:00，同一天只显示一次日期。 */
+export function formatSnapshotRange(start: string, end: string): string {
+  const startDate = start.slice(0, 10);
+  const endDate = end.slice(0, 10);
+  const endLabel = startDate === endDate ? '' : `${formatMonthDayCn(endDate)} `;
+  return `${formatMonthDayCn(startDate)} ${start.slice(11)} 至 ${endLabel}${end.slice(11)}`;
+}
+
 /** 获取 YYYY-MM 月份的首日与末日 */
 export function getMonthDateBounds(yearMonth: string): { firstDay: string; lastDay: string } {
   const [y, m] = yearMonth.split('-').map(Number);
@@ -183,7 +191,7 @@ export const RANKING_MODE_LABELS: Record<RankingMode, string> = {
 
 export const TIME_PRESET_LABELS: Record<TimePreset, string> = {
   last_1h: '近1小时',
-  today: '今日实时',
+  today: '今日增长',
   yesterday: '昨日',
   this_week: '本周',
   last_week: '上周',

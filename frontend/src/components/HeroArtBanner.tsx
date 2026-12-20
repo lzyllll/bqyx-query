@@ -7,6 +7,7 @@
 import { Clock, Flame, Star } from 'lucide-react';
 import type { LatestSnapshotMeta } from '../types/api';
 import { TopWaveNotch } from './AmbientMilkTeaBg';
+import { SnapshotGaps } from './leaderboard/SnapshotGaps';
 
 interface HeroArtBannerProps {
   meta: LatestSnapshotMeta | null;
@@ -428,7 +429,7 @@ function RightHeroIllustration() {
 export function HeroArtBanner({ meta }: HeroArtBannerProps) {
   const latestLabel = meta
     ? `${meta.maxDate} ${String(meta.latestHour).padStart(2, '0')}:00`
-    : '实时同步中';
+    : '正在读取快照';
 
   return (
     <section className="relative rounded-tl-[52px] rounded-tr-[26px] rounded-b-[26px] bg-[#FCE0B4] shadow-[0_14px_32px_-14px_rgba(141,75,40,0.26)] overflow-hidden px-5 sm:px-7 py-5">
@@ -471,10 +472,11 @@ export function HeroArtBanner({ meta }: HeroArtBannerProps) {
               <Flame className="w-3.5 h-3.5" />
               全服前 2000 军队追踪
             </span>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#E3F1D8] text-[#3F6E2A] text-xs font-semibold tabular-nums">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FFE9C5] text-[#784222] text-xs font-semibold tabular-nums">
               <Clock className="w-3.5 h-3.5" />
               最新快照 {latestLabel}
             </span>
+            <SnapshotGaps />
           </div>
 
           <p className="text-xs text-[#6E4B32]">

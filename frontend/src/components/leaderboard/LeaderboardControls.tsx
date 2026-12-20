@@ -20,7 +20,9 @@ import {
 import type { RankBoardMeta, RankingMode, TimePreset } from '../../types/api';
 import {
   diffDateDays,
-  formatMonthDayCn,
+  formatSnapshotRange,
+  shiftDate,
+  TIME_PRESET_LABELS,
   formatTimeShort,
 } from '../../utils/format';
 import { TopWaveNotch } from '../AmbientMilkTeaBg';
@@ -78,7 +80,7 @@ const RANKING_MODES: Array<{
 
 const TIME_PRESETS: Array<{ id: TimePreset; label: string }> = [
   { id: 'last_1h', label: '近1小时' },
-  { id: 'today', label: '今日实时' },
+  { id: 'today', label: TIME_PRESET_LABELS.today },
   { id: 'yesterday', label: '昨日' },
   { id: 'this_week', label: '本周' },
   { id: 'last_week', label: '上周' },
@@ -103,6 +105,26 @@ export function LeaderboardControls({
   onRefresh,
 }: LeaderboardControlsProps) {
   const draftDays = Math.max(1, diffDateDays(draftStart, draftEnd) + 1);
+
+  const latestHour = meta?.latestHour;
+  const hourly = draftPreset === 'last_1h';
+  const settled = !hourly && draftStart === maxDate && latestHour === 0;
+  const rangeLabel = (() => {
+    if (!meta || latestHour == null) return '正在读取快照…';
+    if (draftMode === 'total') return `截至 ${maxDate} ${String(latestHour).padStart(2, '0')}:00`;
+    if (!hasPendingChanges && !loading) return formatSnapshotRange(meta.startPoint, meta.endPoint);
+    const hour = (n: number) => String(n).padStart(2, '0') + ':00';
+    const end = draftEnd === maxDate ? `${maxDate} ${hour(latestHour)}` : `${shiftDate(draftEnd, 1)} 00:00`;
+    if (hourly) {
+      const start = latestHour === 0 ? `${shiftDate(maxDate, -1)} 23:00` : `${maxDate} ${hour(latestHour - 1)}`;
+      return formatSnapshotRange(start, end);
+    }
+    return formatSnapshotRange(`${settled ? shiftDate(maxDate, -1) : draftStart} 00:00`, end);
+  })();
+  const periodLabel = draftMode === 'total' ? '总贡献排名'
+    : settled ? '昨日已结算'
+    : hourly || draftPreset === 'today' ? TIME_PRESET_LABELS[draftPreset]
+    : `${draftDays}天增长`;
 
   return (
     <div className="relative">
@@ -132,7 +154,7 @@ export function LeaderboardControls({
                 </span>
                 <span className="text-[#DFC29B]">·</span>
                 <span>
-                  {meta.cached ? '缓存' : '实时'} {formatTimeShort(meta.cachedAt)}
+                  {meta.cached ? '缓存' : '查询'} {formatTimeShort(meta.cachedAt)}
                 </span>
               </div>
             )}
@@ -252,27 +274,13 @@ export function LeaderboardControls({
         />
 
         <div className="relative z-10 text-xs flex items-center flex-wrap gap-2 tabular-nums">
-          {hasPendingChanges ? (
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFF7EA] text-[#8D4B28] font-bold shadow-2xs">
-              {draftMode === 'total'
-                ? '条件已变更为「按总贡献排名」，请点击查询更新结果'
-                : draftPreset === 'last_1h'
-                ? '条件已变更为「近1小时增长排名」，请点击查询更新结果'
-                : `已选择 ${formatMonthDayCn(draftStart)}${
-                    draftStart !== draftEnd ? ` ~ ${formatMonthDayCn(draftEnd)}` : ''
-                  }（${draftDays}天增长），请点击查询更新结果`}
-            </span>
-          ) : (
-            <span className="text-[#FFF3E6] font-medium">
-              {draftMode === 'total'
-                ? '当前条件：按总贡献排名（全服实时总榜）'
-                : draftPreset === 'last_1h'
-                ? '当前条件：贡献增长排名 · 近1小时（最新整点对比上一小时）'
-                : `当前条件：贡献增长排名 · ${formatMonthDayCn(draftStart)}${
-                    draftStart !== draftEnd ? ` ~ ${formatMonthDayCn(draftEnd)}` : ''
-                  }（${draftDays}天增长）`}
-            </span>
-          )}
+          <div className={`flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold ${hasPendingChanges
+            ? 'rounded-xl bg-[#FFF7EA] px-3 py-2 text-[#8D4B28]'
+            : 'text-[#FFF3E6]'}`}>
+            <span>{periodLabel}</span>
+            <span className="text-pretty">{rangeLabel}（北京时间）</span>
+            {hasPendingChanges && <span>点击查询更新结果</span>}
+          </div>
         </div>
 
         <div className="relative z-10 flex items-center gap-2.5 shrink-0">
