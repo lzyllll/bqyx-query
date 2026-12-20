@@ -235,9 +235,13 @@ export function LeaderboardPage({
   };
 
   // 编辑草稿：点击快捷时间按钮（不自动发请求，同时自动收起旧表格）
-  const handleSelectDraftPreset = (preset: Exclude<TimePreset, 'custom'>) => {
+  const handleSelectDraftPreset = (preset: TimePreset) => {
     userModifiedDraftRef.current = true;
     setTableCollapsed(true);
+    if (preset === 'custom') {
+      setDraftQuery(prev => ({ ...prev, preset }));
+      return;
+    }
     const range = getPresetDateRange(preset, minDate, maxDate);
     setDraftQuery(prev => ({
       ...prev,
@@ -255,7 +259,7 @@ export function LeaderboardPage({
       const matched = detectMatchingPreset(start, end, minDate, maxDate);
       setDraftQuery(prev => ({
         ...prev,
-        preset: matched,
+        preset: prev.preset === 'custom' ? 'custom' : matched,
         startDate: start,
         endDate: end,
       }));
@@ -378,7 +382,8 @@ export function LeaderboardPage({
   }, [myUnion, boardData?.myUnionItem, onSyncMyUnionName]);
 
   // 计算当前结果的增长列标题（支持 1小时增长 / X天增长）
-  const isHourlyPreset = committedQuery.mode === 'growth' && committedQuery.preset === 'last_1h';
+  const hours = committedQuery.mode === 'growth' && committedQuery.preset.match(/^last_(\d+)h$/)?.[1];
+  const isHourlyPreset = Boolean(hours);
   const growthDays = useMemo(() => {
     if (isHourlyPreset) return 0;
     if (committedQuery.mode === 'total') {
@@ -387,7 +392,7 @@ export function LeaderboardPage({
     return Math.max(1, diffDateDays(committedQuery.startDate, committedQuery.endDate) + 1);
   }, [isHourlyPreset, committedQuery, boardData?.meta.dayCount]);
 
-  const growthLabel = isHourlyPreset ? '1小时增长' : formatGrowthDaysLabel(growthDays);
+  const growthLabel = hours ? `${hours}小时增长` : formatGrowthDaysLabel(growthDays);
   const showDailyAvg = !isHourlyPreset && growthDays > 1 && committedQuery.mode === 'growth';
 
   const pageItems = boardData?.items ?? [];
@@ -724,12 +729,11 @@ export function LeaderboardPage({
             collapsed={tableCollapsed}
             onToggleCollapse={() => setTableCollapsed(v => !v)}
             hasPendingChanges={hasPendingChanges}
+            showProgress={!isHourlyPreset}
             primaryMaxOverride={
-              committedQuery.mode === 'total'
+              committedQuery.mode === 'total' || isHourlyPreset
                 ? boardData.primaryMax
-                : committedQuery.preset === 'last_1h'
-                ? Math.round(140000 / 24)
-                : Math.round(140000 * Math.max(1, Math.round(boardData.meta.dayCount)))
+                : 140000 * growthDays
             }
             globalRankMap={globalRankMap}
             pinnedMyItem={pinnedMyItem}

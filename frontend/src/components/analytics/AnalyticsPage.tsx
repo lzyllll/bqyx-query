@@ -443,7 +443,7 @@ export function AnalyticsPage({ active, onOpenUnionDetail }: AnalyticsPageProps)
         <>
 
           <section className="space-y-3">
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+            <div className="ui-stagger grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
 
               <div className="stats-metric">
                 <HangingBookmark>

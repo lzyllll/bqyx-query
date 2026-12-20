@@ -6,6 +6,7 @@
  * - Outer spacing (space-y-6 / p-6) > inner spacing (space-y-2 / gap-2) (§3.6).
  * - Section footer separated by subtle neutral-50 background change (§8.5.2).
  */
+import type { CSSProperties } from 'react';
 import {
   Check,
   Clock,
@@ -23,6 +24,7 @@ import {
   formatTimeShort,
 } from '../../utils/format';
 import { TopWaveNotch } from '../AmbientMilkTeaBg';
+import { Collapsible } from '../Collapsible';
 import { CalendarRangeSlider } from '../CalendarRangeSlider';
 import { ControlsSideArt } from './ControlsSideArt';
 
@@ -41,7 +43,7 @@ interface LeaderboardControlsProps {
   draftMode: RankingMode;
   onDraftModeChange: (mode: RankingMode) => void;
   draftPreset: TimePreset;
-  onSelectDraftPreset: (preset: Exclude<TimePreset, 'custom'>) => void;
+  onSelectDraftPreset: (preset: TimePreset) => void;
   draftStart: string;
   draftEnd: string;
   onDraftRangeChange: (start: string, end: string) => void;
@@ -74,13 +76,14 @@ const RANKING_MODES: Array<{
   },
 ];
 
-const TIME_PRESETS: Array<{ id: Exclude<TimePreset, 'custom'>; label: string }> = [
+const TIME_PRESETS: Array<{ id: TimePreset; label: string }> = [
   { id: 'last_1h', label: '近1小时' },
   { id: 'today', label: '今日实时' },
   { id: 'yesterday', label: '昨日' },
   { id: 'this_week', label: '本周' },
   { id: 'last_week', label: '上周' },
   { id: 'this_month', label: '本月' },
+  { id: 'custom', label: '自定义' },
 ];
 
 export function LeaderboardControls({
@@ -114,7 +117,7 @@ export function LeaderboardControls({
         </div>
 
       {/* Main Form Area */}
-      <div className="p-5 sm:p-6 space-y-6">
+      <div className="p-5 max-[375px]:px-3 sm:p-6">
         {/* Group 1: 排名方式 */}
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 pr-10">
@@ -144,6 +147,7 @@ export function LeaderboardControls({
                   key={item.id}
                   type="button"
                   aria-pressed={active}
+                  aria-expanded={item.id === 'growth' ? active : undefined}
                   onClick={() => onDraftModeChange(item.id)}
                   className={`leaderboard-mode flex items-center gap-3 px-3 sm:px-4 py-3.5 rounded-2xl text-left cursor-pointer transition focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#80451E] ${
                     active
@@ -180,58 +184,60 @@ export function LeaderboardControls({
         </div>
 
         {/* Group 2: 统计时间（仅在「贡献增长排名」下展开） */}
-        {draftMode === 'growth' && (
-          <div className="space-y-3">
-            <div className="flex items-center flex-wrap gap-2">
-              <span className="text-xs font-extrabold uppercase tracking-wide text-[#7D5128] mr-1">
-                统计时间
-              </span>
-              {TIME_PRESETS.map(preset => {
-                const active = draftPreset === preset.id;
-                return (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    onClick={() => onSelectDraftPreset(preset.id)}
-                    className={`px-3.5 py-1.5 rounded-full text-xs transition cursor-pointer ${
-                      active
-                        ? 'bg-[#F08C2E] text-white font-bold shadow-[0_4px_10px_-3px_rgba(240,140,46,0.55)]'
-                        : 'bg-white/90 text-[#6E4B32] hover:bg-white hover:text-[#4A2E1B] font-semibold'
-                    }`}
-                  >
-                    {preset.label}
-                  </button>
-                );
-              })}
-
-              {draftPreset === 'custom' && (
-                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-[#DFF5E8] text-[#146C43]">
-                  <SlidersHorizontal className="w-3 h-3" />
-                  自定义 · {draftDays}天增长
+        <div className="leaderboard-time" inert={draftMode !== 'growth'}>
+          <div className="min-h-0 overflow-clip">
+            <div className="space-y-3 pt-6">
+              <div className="leaderboard-presets flex items-center flex-wrap gap-2">
+                <span className="text-xs font-extrabold uppercase tracking-wide text-[#7D5128] mr-1">
+                  统计时间
                 </span>
-              )}
+                {TIME_PRESETS.map((preset, index) => {
+                  const active = draftPreset === preset.id;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      aria-pressed={active}
+                      style={{ '--reveal-delay': `${30 + index * 22}ms` } as CSSProperties}
+                      onClick={() => onSelectDraftPreset(preset.id)}
+                      className={`inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-xs transition cursor-pointer ${
+                        active
+                          ? 'bg-[#F08C2E] text-white font-bold shadow-[0_4px_10px_-3px_rgba(240,140,46,0.55)]'
+                          : 'bg-white/90 text-[#6E4B32] hover:bg-white hover:text-[#4A2E1B] font-semibold'
+                      }`}
+                    >
+                      {preset.id === 'custom' && <SlidersHorizontal className="size-3" />}
+                      {preset.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="leaderboard-range">
+                <Collapsible open={draftPreset === 'last_1h'}>
+                  <div className="rounded-2xl bg-white/90 px-4 py-3 text-xs text-[#6E4B32] flex items-center justify-between gap-3">
+                    <span>按最新整点快照对比上一小时，查看过去 1 小时的贡献飙升与排名变动。</span>
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#FFE2EA] text-[#A61E4D] font-bold shrink-0">
+                      1小时增长
+                    </span>
+                  </div>
+                </Collapsible>
+                <Collapsible open={draftPreset !== 'last_1h'}>
+                  <div className="rounded-2xl bg-white/90 p-1">
+                    <CalendarRangeSlider
+                      custom={draftPreset === 'custom'}
+                      minDate={minDate}
+                      maxDate={maxDate}
+                      startDate={draftStart}
+                      endDate={draftEnd}
+                      onChange={onDraftRangeChange}
+                    />
+                  </div>
+                </Collapsible>
+              </div>
             </div>
-
-            {draftPreset === 'last_1h' ? (
-              <div className="rounded-2xl bg-white/90 px-4 py-3 text-xs text-[#6E4B32] flex items-center justify-between gap-3">
-                <span>按最新整点快照对比上一小时，查看过去 1 小时的贡献飙升与排名变动。</span>
-                <span className="px-2.5 py-0.5 rounded-full bg-[#FFE2EA] text-[#A61E4D] font-bold shrink-0">
-                  1小时增长
-                </span>
-              </div>
-            ) : (
-              <div className="rounded-2xl bg-white/90 p-1">
-                <CalendarRangeSlider
-                  minDate={minDate}
-                  maxDate={maxDate}
-                  startDate={draftStart}
-                  endDate={draftEnd}
-                  onChange={onDraftRangeChange}
-                />
-              </div>
-            )}
           </div>
-        )}
+        </div>
       </div>
 
       {/* Footer Action Bar: 致敬参考图焦糖陶红底条 + 暖杏金「查询」胶囊 + 右下角烤可可圆弧 */}

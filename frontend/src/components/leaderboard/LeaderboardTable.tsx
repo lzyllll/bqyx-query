@@ -63,7 +63,8 @@ function getMetricBarColor(mode: RankingMode, ratio: number): string {
   return 'bg-danger-400';
 }
 
-function getGrowthTextColor(ratio: number): string {
+function getGrowthTextColor(ratio: number | null): string {
+  if (ratio === null) return 'text-primary-700';
   if (ratio >= 100) return 'text-primary-700';
   if (ratio >= 80) return 'text-info-600';
   if (ratio >= 50) return 'text-warning-600';
@@ -91,6 +92,7 @@ interface LeaderboardTableProps {
   onToggleCollapse?: () => void;
   hasPendingChanges?: boolean;
   primaryMaxOverride?: number;
+  showProgress: boolean;
   globalRankMap: Map<number, number>;
   pinnedMyItem: { item: RankBoardItem; boardRank: number } | null;
   totalFilteredCount: number;
@@ -129,6 +131,7 @@ export function LeaderboardTable({
   onToggleCollapse,
   hasPendingChanges = false,
   primaryMaxOverride,
+  showProgress,
   globalRankMap,
   pinnedMyItem,
   totalFilteredCount,
@@ -236,6 +239,7 @@ export function LeaderboardTable({
   };
 
   const primaryColLabel = rankingMode === 'total' ? '军队总贡献' : growthLabel;
+  const primaryWidth = showProgress ? 'w-[190px] lg:w-[215px]' : 'w-[140px]';
   const primarySortCol: SortColumn = rankingMode === 'total' ? 'total_contribution' : 'growth';
   const pageNumbers = buildPageNumbers(page, totalPages);
 
@@ -476,13 +480,13 @@ export function LeaderboardTable({
           </div>
         </td>
 
-        {/* 核心主指标列：自适应宽度进度条 + 齐头齐尾数值与占比 */}
+        {/* 小时榜只展示增长数值 */}
         <td
-          className="px-4 py-3 tabular-nums whitespace-nowrap w-[190px] lg:w-[215px]"
+          className={`px-4 py-3 tabular-nums whitespace-nowrap ${primaryWidth}`}
           title={formatExactNumber(primaryNumeric)}
         >
           <div className="w-full flex flex-col gap-1.5">
-            <div className="w-full flex items-baseline justify-between gap-2">
+            <div className={`w-full flex items-baseline gap-2 ${showProgress ? 'justify-between' : 'justify-end'}`}>
               {rankingMode === 'total' ? (
                 <span className="text-sm font-semibold text-ink">
                   {fmtNum(item.total_contribution)}
@@ -492,13 +496,13 @@ export function LeaderboardTable({
               ) : (
                 <span
                   className={`text-sm font-semibold ${
-                    item.growth > 0 ? getGrowthTextColor(rawPct) : 'text-ink-muted'
+                    item.growth > 0 ? getGrowthTextColor(showProgress ? rawPct : null) : 'text-ink-muted'
                   }`}
                 >
                   {item.growth > 0 ? `+${fmtNum(item.growth)}` : fmtNum(item.growth)}
                 </span>
               )}
-              {primaryNumeric !== null && primaryNumeric > 0 && (
+              {showProgress && primaryNumeric !== null && primaryNumeric > 0 && (
                 <span
                   className={`text-[11px] font-semibold ${
                     rankingMode === 'growth' ? getGrowthTextColor(rawPct) : 'text-ink-muted'
@@ -508,12 +512,14 @@ export function LeaderboardTable({
                 </span>
               )}
             </div>
-            <div className="w-full h-2 rounded-full bg-surface-raised/90 ring-1 ring-inset ring-border overflow-hidden">
-              <div
-                style={{ width: `${barRatio}%` }}
-                className={`h-full rounded-full transition-all duration-300 ${barColorClass}`}
-              />
-            </div>
+            {showProgress && (
+              <div className="w-full h-2 rounded-full bg-surface-raised/90 ring-1 ring-inset ring-border overflow-hidden">
+                <div
+                  style={{ width: `${barRatio}%` }}
+                  className={`h-full rounded-full transition-all duration-300 ${barColorClass}`}
+                />
+              </div>
+            )}
           </div>
         </td>
 
@@ -732,7 +738,7 @@ export function LeaderboardTable({
                 ? 'text-ink'
                 : item.growth === null || item.growth <= 0
                 ? 'text-ink-muted'
-                : getGrowthTextColor(rawPct)
+                : getGrowthTextColor(showProgress ? rawPct : null)
             }`}
           >
             {rankingMode === 'total'
@@ -804,7 +810,7 @@ export function LeaderboardTable({
         )}
 
         {!collapsed && (
-          <>
+          <div className="view-enter">
             {/* Toolbar: Soft whisper-apricot header strip */}
       <div className="px-5 py-4 border-b border-[#F5E4CC] bg-[#FFF8EC] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="flex items-center flex-wrap gap-2 flex-1">
@@ -1118,9 +1124,9 @@ export function LeaderboardTable({
                   {renderSortHeader(
                     primaryColLabel,
                     primarySortCol,
-                    'left',
+                    showProgress ? 'left' : 'right',
                     true,
-                    'w-[190px] lg:w-[215px] px-4'
+                    `${primaryWidth} px-4`
                   )}
 
                   {rankingMode === 'total'
@@ -1243,7 +1249,7 @@ export function LeaderboardTable({
           </button>
         </div>
       </div>
-          </>
+          </div>
         )}
     </section>
     </div>

@@ -1,7 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import type { EChartsOption } from 'echarts';
+import { useEffect, useState } from 'react';
 import {
-  Activity,
   BarChart3,
   Clock,
   Flame,
@@ -22,7 +20,8 @@ import {
   formatExactNumber,
   formatSignedNumber,
 } from '../../utils/format';
-import { EChartBox } from '../EChartBox';
+import { DailyTrendCard } from './DailyTrendCard';
+import { HourlyActivityCard } from './HourlyActivityCard';
 
 interface UnionDetailDrawerProps {
   unionId: number | null;
@@ -48,9 +47,6 @@ export function UnionDetailDrawer({
   const [detail, setDetail] = useState<UnionDetailResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [trendRange, setTrendRange] = useState<7 | 14 | 30>(14);
-  const [hourlyRange, setHourlyRange] = useState<24 | 72 | 168>(24);
-  const [chartTab, setChartTab] = useState<'contrib' | 'members'>('contrib');
 
   // 控制居中弹窗平滑渐现弹出与关闭渐隐动画
   useEffect(() => {
@@ -97,9 +93,9 @@ export function UnionDetailDrawer({
     setLoading(true);
     setError(null);
 
-    fetchUnionDetail(unionId, 30, hourlyRange, controller.signal)
+    fetchUnionDetail(unionId, 30, 24, controller.signal)
       .then(data => {
-        setDetail(data);
+        if (!controller.signal.aborted) setDetail(data);
       })
       .catch(err => {
         if ((err as Error).name !== 'AbortError') {
@@ -107,180 +103,11 @@ export function UnionDetailDrawer({
         }
       })
       .finally(() => {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       });
 
     return () => controller.abort();
-  }, [unionId, hourlyRange]);
-
-  const dailySlice = useMemo(() => {
-    if (!detail) return [];
-    return detail.recentDaily.slice(-trendRange);
-  }, [detail, trendRange]);
-
-  const trendOption = useMemo<EChartsOption>(() => {
-    const labels = dailySlice.map(d => d.date.slice(5));
-    if (chartTab === 'contrib') {
-      return {
-        tooltip: {
-          trigger: 'axis',
-          axisPointer: { type: 'cross' },
-        },
-        legend: {
-          top: 0,
-          textStyle: { fontSize: 11, color: '#444957' },
-        },
-        grid: { left: 56, right: 56, top: 34, bottom: 26 },
-        xAxis: {
-          type: 'category',
-          data: labels,
-          axisLabel: { fontSize: 11, color: '#565d6d' },
-        },
-        yAxis: [
-          {
-            type: 'value',
-            name: '日增',
-            nameTextStyle: { fontSize: 10, color: '#565d6d' },
-            axisLabel: {
-              fontSize: 10,
-              color: '#565d6d',
-              formatter: (v: number) => formatCompactNumber(v, 1),
-            },
-            splitLine: { lineStyle: { color: '#f4f6f8' } },
-          },
-          {
-            type: 'value',
-            name: '总贡',
-            scale: true,
-            nameTextStyle: { fontSize: 10, color: '#565d6d' },
-            axisLabel: {
-              fontSize: 10,
-              color: '#565d6d',
-              formatter: (v: number) => formatCompactNumber(v, 1),
-            },
-            splitLine: { show: false },
-          },
-        ],
-        series: [
-          {
-            name: '日贡献增长',
-            type: 'bar',
-            barMaxWidth: 18,
-            itemStyle: { color: '#18a058', borderRadius: [3, 3, 0, 0] },
-            data: dailySlice.map(d => d.growth),
-          },
-          {
-            name: '总贡献',
-            type: 'line',
-            yAxisIndex: 1,
-            smooth: true,
-            symbolSize: 5,
-            itemStyle: { color: '#2080f0' },
-            lineStyle: { width: 2 },
-            data: dailySlice.map(d => d.contribution),
-          },
-        ],
-      };
-    }
-
-    return {
-      tooltip: { trigger: 'axis' },
-      legend: {
-        top: 0,
-        textStyle: { fontSize: 11, color: '#444957' },
-      },
-      grid: { left: 48, right: 56, top: 34, bottom: 26 },
-      xAxis: {
-        type: 'category',
-        data: labels,
-        axisLabel: { fontSize: 11, color: '#565d6d' },
-      },
-      yAxis: [
-        {
-          type: 'value',
-          name: '人数',
-          scale: true,
-          nameTextStyle: { fontSize: 10, color: '#565d6d' },
-          axisLabel: { fontSize: 10, color: '#565d6d' },
-          splitLine: { lineStyle: { color: '#f4f6f8' } },
-        },
-        {
-          type: 'value',
-          name: 'DPS',
-          scale: true,
-          nameTextStyle: { fontSize: 10, color: '#565d6d' },
-          axisLabel: {
-            fontSize: 10,
-            color: '#565d6d',
-            formatter: (v: number) => formatCompactNumber(v, 1),
-          },
-          splitLine: { show: false },
-        },
-      ],
-      series: [
-        {
-          name: '成员人数',
-          type: 'line',
-          smooth: true,
-          itemStyle: { color: '#18a058' },
-          areaStyle: { color: 'rgba(24, 160, 88, 0.14)' },
-          data: dailySlice.map(d => d.members_num),
-        },
-        {
-          name: '军队 DPS',
-          type: 'line',
-          yAxisIndex: 1,
-          smooth: true,
-          itemStyle: { color: '#2080f0' },
-          data: dailySlice.map(d => d.dps),
-        },
-      ],
-    };
-  }, [dailySlice, chartTab]);
-
-  const hourlyOption = useMemo<EChartsOption>(() => {
-    const list = detail?.hourlyActivity ?? [];
-    return {
-      tooltip: {
-        trigger: 'axis',
-        formatter: (params: unknown) => {
-          const arr = Array.isArray(params) ? params : [params];
-          const p = arr[0] as { dataIndex?: number } | undefined;
-          const idx = p?.dataIndex ?? 0;
-          const item = list[idx];
-          if (!item) return '';
-          return `${item.date} ${item.label}<br/>该小时增量：<strong>${formatExactNumber(item.growth)}</strong>`;
-        },
-      },
-      grid: { left: 48, right: 16, top: 18, bottom: 26 },
-      xAxis: {
-        type: 'category',
-        data: list.map(h => h.label),
-        axisLabel: { fontSize: 10, color: '#565d6d', interval: 2 },
-      },
-      yAxis: {
-        type: 'value',
-        axisLabel: {
-          fontSize: 10,
-          color: '#565d6d',
-          formatter: (v: number) => formatCompactNumber(v, 1),
-        },
-        splitLine: { lineStyle: { color: '#f4f6f8' } },
-      },
-      series: [
-        {
-          name: '小时增量',
-          type: 'bar',
-          barMaxWidth: 14,
-          itemStyle: {
-            color: '#2ac284',
-            borderRadius: [3, 3, 0, 0],
-          },
-          data: list.map(h => h.growth ?? 0),
-        },
-      ],
-    };
-  }, [detail]);
+  }, [unionId]);
 
   if (!renderedUnionId) return null;
 
@@ -395,7 +222,7 @@ export function UnionDetailDrawer({
           ) : detail ? (
             <>
               {/* 实时核心属性卡片 */}
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div className="ui-stagger grid grid-cols-2 sm:grid-cols-3 gap-3">
                 <div className="card-raised p-4">
                   <div className="text-xs text-ink-muted">总贡献</div>
                   <div
@@ -532,97 +359,12 @@ export function UnionDetailDrawer({
                 </div>
               )}
 
-              {/* 近期每日趋势图表 */}
-              <div className="card-raised p-5 space-y-3">
-                <div className="flex items-center justify-between flex-wrap gap-2">
-                  <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-ink-muted">
-                    <Activity className="w-4 h-4 text-neutral-400" />
-                    近期每日走势
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className="inline-flex rounded-md bg-surface p-0.5 text-xs">
-                      <button
-                        type="button"
-                        onClick={() => setChartTab('contrib')}
-                        className={`px-2.5 py-1 rounded font-semibold cursor-pointer ${
-                          chartTab === 'contrib' ? 'bg-surface-raised text-ink shadow-xs' : 'text-ink-muted'
-                        }`}
-                      >
-                        贡献趋势
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setChartTab('members')}
-                        className={`px-2.5 py-1 rounded font-semibold cursor-pointer ${
-                          chartTab === 'members' ? 'bg-surface-raised text-ink shadow-xs' : 'text-ink-muted'
-                        }`}
-                      >
-                        人数/DPS
-                      </button>
-                    </div>
-
-                    <div className="inline-flex rounded-md bg-surface p-0.5 text-xs">
-                      {([7, 14, 30] as const).map(d => (
-                        <button
-                          key={d}
-                          type="button"
-                          onClick={() => setTrendRange(d)}
-                          className={`px-2.5 py-1 rounded font-semibold cursor-pointer ${
-                            trendRange === d
-                              ? 'bg-primary-100 text-primary-700'
-                              : 'text-ink-muted hover:text-ink'
-                          }`}
-                        >
-                          {d}天
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                {dailySlice.length > 0 ? (
-                  <EChartBox option={trendOption} className="w-full h-64" />
-                ) : (
-                  <div className="py-10 text-center text-xs text-ink-muted">暂无近期每日记录</div>
-                )}
-              </div>
-
-              {/* 按小时活跃与变化分布（支持 24h / 72h / 7天切换） */}
-              <div className="card-raised p-5 space-y-2.5">
-                <div className="flex items-center justify-between flex-wrap gap-2">
-                  <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-ink-muted">
-                    <Clock className="w-4 h-4 text-neutral-400" />
-                    按小时贡献变化分布
-                  </div>
-                  <div className="inline-flex rounded-md bg-surface p-0.5 text-xs">
-                    {(
-                      [
-                        [24, '近24小时'],
-                        [72, '近72小时'],
-                        [168, '近7天'],
-                      ] as const
-                    ).map(([h, label]) => (
-                      <button
-                        key={h}
-                        type="button"
-                        onClick={() => setHourlyRange(h)}
-                        className={`px-2.5 py-1 rounded font-semibold cursor-pointer ${
-                          hourlyRange === h
-                            ? 'bg-primary-100 text-primary-700'
-                            : 'text-ink-muted hover:text-ink'
-                        }`}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                {detail.hourlyActivity.length > 0 ? (
-                  <EChartBox option={hourlyOption} className="w-full h-52" />
-                ) : (
-                  <div className="py-8 text-center text-xs text-ink-muted">暂无小时级活跃数据</div>
-                )}
-              </div>
+              <DailyTrendCard points={detail.recentDaily} />
+              <HourlyActivityCard
+                key={detail.profile.unionId}
+                unionId={detail.profile.unionId}
+                points={detail.hourlyActivity}
+              />
             </>
           ) : null}
         </div>

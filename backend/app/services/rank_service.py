@@ -848,6 +848,62 @@ class RankService:
         ]
 
     @staticmethod
+    async def _hourly_rows(conn: Any, union_id: int, hours: int) -> list[Any]:
+        return await conn.fetch(
+            """
+            SELECT snap_at, snap_date, snap_hour, contribution, hourly_growth, total_rank, rank_change_1h
+            FROM union_hourly_snapshots
+            WHERE union_id = $1
+            ORDER BY snap_at DESC
+            LIMIT $2
+            """,
+            union_id,
+            hours + 1,
+        )
+
+    @staticmethod
+    def _hourly_points(hourly_rows: list[Any], safe_hours: int) -> list[UnionHourlyPoint]:
+        hourly_chron = list(reversed(hourly_rows))
+        hourly_activity: list[UnionHourlyPoint] = []
+        for idx, r in enumerate(hourly_chron):
+            if idx == 0 and len(hourly_chron) > safe_hours:
+                continue
+            h_growth = int(r["hourly_growth"]) if r["hourly_growth"] is not None else None
+            if h_growth is None and idx > 0:
+                prev_r = hourly_chron[idx - 1]
+                if (r["snap_at"] - prev_r["snap_at"]).total_seconds() == 3600:
+                    h_growth = max(0, int(r["contribution"]) - int(prev_r["contribution"]))
+            d_str = r["snap_date"].isoformat()
+            h_num = int(r["snap_hour"])
+            lbl = f"{d_str[5:]} {h_num:02d}:00" if safe_hours > 24 else f"{h_num:02d}:00"
+            hourly_activity.append(
+                UnionHourlyPoint(
+                    label=lbl,
+                    date=d_str,
+                    hour=h_num,
+                    contribution=int(r["contribution"]),
+                    growth=h_growth if (h_growth is None or h_growth >= 0) else 0,
+                    total_rank=int(r["total_rank"]) if r["total_rank"] is not None else None,
+                    rank_change=(
+                        int(r["rank_change_1h"]) if r["rank_change_1h"] is not None else None
+                    ),
+                )
+            )
+        return hourly_activity
+
+    @staticmethod
+    async def get_union_hourly(union_id: int, hours: int) -> list[UnionHourlyPoint]:
+        key = f"pg:union:hourly:{union_id}:{hours}"
+        hit = app_cache.get(key)
+        if hit is not None:
+            return hit[0]  # type: ignore[return-value]
+        async with get_pool().acquire() as conn:
+            rows = await RankService._hourly_rows(conn, union_id, hours)
+        points = RankService._hourly_points(rows, hours)
+        app_cache.set(key, points, LIVE_CACHE_TTL_SEC)
+        return points
+
+    @staticmethod
     async def get_union_detail(
         union_id: int,
         days: int = 30,
@@ -891,17 +947,7 @@ class RankService:
                 max_d,
             )
 
-            hourly_rows = await conn.fetch(
-                """
-                SELECT snap_at, snap_date, snap_hour, contribution, hourly_growth, total_rank, rank_change_1h
-                FROM union_hourly_snapshots
-                WHERE union_id = $1
-                ORDER BY snap_at DESC
-                LIMIT $2
-                """,
-                union_id,
-                safe_hours + 1,
-            )
+            hourly_rows = await RankService._hourly_rows(conn, union_id, safe_hours)
 
             current_rank = (
                 int(union_row["latest_rank"]) if union_row["latest_rank"] is not None else None
@@ -982,32 +1028,7 @@ class RankService:
             )
 
         # 2. 构建按小时变化序列（正序，支持 24h / 72h / 168h）
-        hourly_chron = list(reversed(hourly_rows))
-        hourly_activity: list[UnionHourlyPoint] = []
-        for idx, r in enumerate(hourly_chron):
-            if idx == 0 and len(hourly_chron) > safe_hours:
-                continue
-            h_growth = int(r["hourly_growth"]) if r["hourly_growth"] is not None else None
-            if h_growth is None and idx > 0:
-                prev_r = hourly_chron[idx - 1]
-                if (r["snap_at"] - prev_r["snap_at"]).total_seconds() == 3600:
-                    h_growth = max(0, int(r["contribution"]) - int(prev_r["contribution"]))
-            d_str = r["snap_date"].isoformat()
-            h_num = int(r["snap_hour"])
-            lbl = f"{d_str[5:]} {h_num:02d}:00" if safe_hours > 24 else f"{h_num:02d}:00"
-            hourly_activity.append(
-                UnionHourlyPoint(
-                    label=lbl,
-                    date=d_str,
-                    hour=h_num,
-                    contribution=int(r["contribution"]),
-                    growth=h_growth if (h_growth is None or h_growth >= 0) else 0,
-                    total_rank=int(r["total_rank"]) if r["total_rank"] is not None else None,
-                    rank_change=(
-                        int(r["rank_change_1h"]) if r["rank_change_1h"] is not None else None
-                    ),
-                )
-            )
+        hourly_activity = RankService._hourly_points(hourly_rows, safe_hours)
 
         # 3. 汇总统计
         completed = [

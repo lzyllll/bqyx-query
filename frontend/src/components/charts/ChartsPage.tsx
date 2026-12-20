@@ -37,6 +37,7 @@ import {
   shiftDate,
 } from '../../utils/format';
 import { TopWaveNotch } from '../AmbientMilkTeaBg';
+import { Collapsible } from '../Collapsible';
 import { CalendarRangeSlider } from '../CalendarRangeSlider';
 import { EChartBox, type EChartBoxHandle } from '../EChartBox';
 
@@ -714,6 +715,12 @@ export function ChartsPage({
   }, [chartData]);
 
   const sliderStart = startDate.includes('T') ? startDate.split('T')[0] : startDate;
+  const hourlyDay = sliderStart || maxDate;
+  const selectDay = (day: string) => {
+    if (!day) return;
+    setHourlyDay(day);
+    setActivePreset(null);
+  };
   const sliderEnd = endDate.includes('T') ? endDate.split('T')[0] : endDate;
 
   return (
@@ -831,53 +838,55 @@ export function ChartsPage({
               </select>
             </div>
 
-            {queryType === 'value_range' ? (
-              <div>
-                <label className="block text-xs font-semibold text-ink-secondary mb-1">
-                  {dataType === 'growth' ? '贡献增长范围' : '总贡献范围'}
-                </label>
-                <div className="flex gap-2">
+            <div key={queryType} className="ui-enter min-w-0">
+              {queryType === 'value_range' ? (
+                <div>
+                  <label className="block text-xs font-semibold text-ink-secondary mb-1">
+                    {dataType === 'growth' ? '贡献增长范围' : '总贡献范围'}
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      type="number"
+                      value={minValue}
+                      onChange={e => setMinValue(e.target.value)}
+                      placeholder="最小值"
+                      className="w-1/2 px-2.5 py-2 text-sm rounded-xl border border-border-strong bg-surface-raised shadow-inner focus:outline-none focus:border-primary-500 tabular-nums"
+                    />
+                    <input
+                      type="number"
+                      value={maxValue}
+                      onChange={e => setMaxValue(e.target.value)}
+                      placeholder="最大值"
+                      className="w-1/2 px-2.5 py-2 text-sm rounded-xl border border-border-strong bg-surface-raised shadow-inner focus:outline-none focus:border-primary-500 tabular-nums"
+                    />
+                  </div>
+                </div>
+              ) : queryType === 'id' || queryType === 'name' ? (
+                <UnionPicker
+                  mode={queryType}
+                  value={queryValue}
+                  onChange={setQueryValue}
+                  myUnionId={myUnion?.unionId}
+                  favoriteIds={favoriteIds}
+                />
+              ) : (
+                <div>
+                  <label className="block text-xs font-semibold text-ink-secondary mb-1">
+                    排行榜 Top 数量
+                  </label>
                   <input
                     type="number"
-                    value={minValue}
-                    onChange={e => setMinValue(e.target.value)}
-                    placeholder="最小值"
-                    className="w-1/2 px-2.5 py-2 text-sm rounded-xl border border-border-strong bg-surface-raised shadow-inner focus:outline-none focus:border-primary-500 tabular-nums"
-                  />
-                  <input
-                    type="number"
-                    value={maxValue}
-                    onChange={e => setMaxValue(e.target.value)}
-                    placeholder="最大值"
-                    className="w-1/2 px-2.5 py-2 text-sm rounded-xl border border-border-strong bg-surface-raised shadow-inner focus:outline-none focus:border-primary-500 tabular-nums"
+                    value={queryValue}
+                    onChange={e => setQueryValue(e.target.value)}
+                    onKeyDown={e => {
+                      if (e.key === 'Enter') void executeQuery();
+                    }}
+                    placeholder="例如: 10 (最多50)"
+                    className="w-full px-3 py-2 text-sm rounded-xl border border-border-strong bg-surface-raised shadow-inner focus:outline-none focus:ring-2 focus:ring-primary-200 focus:border-primary-500"
                   />
                 </div>
-              </div>
-            ) : queryType === 'id' || queryType === 'name' ? (
-              <UnionPicker
-                mode={queryType}
-                value={queryValue}
-                onChange={setQueryValue}
-                myUnionId={myUnion?.unionId}
-                favoriteIds={favoriteIds}
-              />
-            ) : (
-              <div>
-                <label className="block text-xs font-semibold text-ink-secondary mb-1">
-                  排行榜 Top 数量
-                </label>
-                <input
-                  type="number"
-                  value={queryValue}
-                  onChange={e => setQueryValue(e.target.value)}
-                  onKeyDown={e => {
-                    if (e.key === 'Enter') void executeQuery();
-                  }}
-                  placeholder="例如: 10 (最多50)"
-                  className="w-full px-3 py-2 text-sm rounded-xl border border-border-strong bg-surface-raised shadow-inner focus:outline-none focus:ring-2 focus:ring-primary-200 focus:border-primary-500"
-                />
-              </div>
-            )}
+              )}
+            </div>
 
             <div>
               <label className="block text-xs font-semibold text-ink-secondary mb-1">
@@ -926,49 +935,42 @@ export function ChartsPage({
                 ))}
               </div>
             </div>
-            {scale === 'hourly' ? (
-              (() => {
-                const hourlyDay = (startDate.includes('T') ? startDate.split('T')[0] : startDate) || maxDate;
-                const selectDay = (d: string) => {
-                  if (!d) return;
-                  setHourlyDay(d);
-                  setActivePreset(null);
-                };
-                return (
-                  <div className="rounded-2xl bg-white/90 border border-[#F0DEC8] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="flex items-center flex-wrap gap-2.5">
-                      <label className="text-xs font-bold text-[#6E4B32] whitespace-nowrap">
-                        选择查询日期
-                      </label>
-                      <input
-                        type="date"
-                        min={minDate}
-                        max={maxDate}
-                        value={hourlyDay}
-                        onChange={e => selectDay(e.target.value)}
-                        className="px-3 py-1.5 text-sm rounded-lg border border-[#EED8BE] bg-white text-[#4A2E1B] focus:outline-none focus:border-[#D87245] tabular-nums"
-                      />
-                    </div>
-                    <span className="text-xs text-[#8C6B53] tabular-nums">
-                      {hourlyDay} 00:00 至次日 00:00（24 小时）
-                    </span>
+            <div>
+              <Collapsible open={scale === 'hourly'}>
+                <div className="rounded-2xl bg-white/90 border border-[#F0DEC8] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-center flex-wrap gap-2.5">
+                    <label className="text-xs font-bold text-[#6E4B32] whitespace-nowrap">
+                      选择查询日期
+                    </label>
+                    <input
+                      type="date"
+                      min={minDate}
+                      max={maxDate}
+                      value={hourlyDay}
+                      onChange={e => selectDay(e.target.value)}
+                      className="px-3 py-1.5 text-sm rounded-lg border border-[#EED8BE] bg-white text-[#4A2E1B] focus:outline-none focus:border-[#D87245] tabular-nums"
+                    />
                   </div>
-                );
-              })()
-            ) : (
-              <CalendarRangeSlider
-                minDate={minDate}
-                maxDate={maxDate}
-                startDate={sliderStart}
-                endDate={sliderEnd}
-                compact
-                onChange={(s, e) => {
-                  setStartDate(s);
-                  setEndDate(e);
-                  setActivePreset(null);
-                }}
-              />
-            )}
+                  <span className="text-xs text-[#8C6B53] tabular-nums">
+                    {hourlyDay} 00:00 至次日 00:00（24 小时）
+                  </span>
+                </div>
+              </Collapsible>
+              <Collapsible open={scale !== 'hourly'}>
+                <CalendarRangeSlider
+                  minDate={minDate}
+                  maxDate={maxDate}
+                  startDate={sliderStart}
+                  endDate={sliderEnd}
+                  compact
+                  onChange={(s, e) => {
+                    setStartDate(s);
+                    setEndDate(e);
+                    setActivePreset(null);
+                  }}
+                />
+              </Collapsible>
+            </div>
           </div>
 
           {statusMessage && (

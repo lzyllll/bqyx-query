@@ -20,7 +20,7 @@ export function CompareFloatingBar({
 
   return (
     <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-4xl">
-      <div className="rounded-lg bg-neutral-900 text-white shadow-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="ui-enter rounded-lg bg-neutral-900 text-white shadow-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center flex-wrap gap-1.5 min-w-0">
           <span className="text-xs font-semibold text-primary-200 shrink-0 mr-1">
             已选对比 ({selectedItems.length}/10):

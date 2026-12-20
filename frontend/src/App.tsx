@@ -106,7 +106,7 @@ export function App() {
       />
 
       <main className="relative z-10 flex-1 max-w-[1280px] 2xl:max-w-[1380px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        <div className={activeTab === 'leaderboard' ? '' : 'hidden'}>
+        <div className={activeTab === 'leaderboard' ? 'view-enter' : 'hidden'}>
           <LeaderboardPage
             snapshotMeta={snapshotMeta}
             myUnion={myUnion}
@@ -119,7 +119,7 @@ export function App() {
             onJumpToChart={handleJumpToChart}
           />
         </div>
-        <div className={activeTab === 'charts' ? '' : 'hidden'}>
+        <div className={activeTab === 'charts' ? 'view-enter' : 'hidden'}>
           <ChartsPage
             snapshotMeta={snapshotMeta}
             myUnion={myUnion}
@@ -129,7 +129,7 @@ export function App() {
             onOpenUnionDetail={setDetailUnionId}
           />
         </div>
-        <div className={activeTab === 'analytics' ? '' : 'hidden'}>
+        <div className={activeTab === 'analytics' ? 'view-enter' : 'hidden'}>
           <AnalyticsPage
             active={activeTab === 'analytics'}
             onOpenUnionDetail={setDetailUnionId}

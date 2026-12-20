@@ -322,7 +322,7 @@ export function PosterModal({
                 {rangeMode === 'around_my' ? '正在生成我军周边战报…' : `正在生成 Top ${topN} 战报…`}
               </div>
             ) : previewUrl ? (
-              <img src={previewUrl} alt="战报预览" className="mx-auto h-auto w-full rounded-xl shadow-md" />
+              <img src={previewUrl} alt="战报预览" className="view-enter mx-auto h-auto w-full rounded-xl shadow-md" />
             ) : (
               <p role="status" className="py-10 text-center text-sm text-[#7D5A44]">
                 {notice || '当前无可导出的榜单数据'}

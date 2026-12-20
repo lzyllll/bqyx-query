@@ -141,3 +141,20 @@ def test_excel_custom_rank_and_chart_generation():
     assert ws2 is not None
     assert ws2.cell(row=6, column=1).value == "总增长量"
     assert ws2.cell(row=6, column=2).value == 25000
+
+
+def test_hourly_range_only_loads_hours():
+    from app.schemas import UnionHourlyPoint
+
+    point = UnionHourlyPoint(label="12-17 01:00", date="2026-12-17", hour=1, contribution=105, growth=5)
+    with (
+        patch("app.routers.rank.RankService.get_union_hourly", new=AsyncMock(return_value=[point])) as hourly,
+        patch("app.routers.rank.RankService.get_union_detail", new=AsyncMock()) as detail,
+        patch("app.routers.rank.track_event_async"),
+    ):
+        response = asyncio.run(_get("/api/unions/42/hourly?hours=72"))
+        assert response.status_code == 200
+        assert response.json()["data"] == [point.model_dump()]
+        assert asyncio.run(_get("/api/unions/42/hourly?hours=169")).status_code == 422
+        hourly.assert_awaited_once_with(42, 72)
+        detail.assert_not_awaited()

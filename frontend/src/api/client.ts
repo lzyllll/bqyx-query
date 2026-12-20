@@ -10,6 +10,7 @@ import type {
   RankPeriod,
   SubBoardType,
   UnionDetailResponse,
+  UnionHourlyPoint,
   UnionSearchItem,
 } from '../types/api';
 
@@ -140,6 +141,10 @@ export function fetchUnionDetail(
   signal?: AbortSignal
 ): Promise<UnionDetailResponse> {
   return fetchJson<UnionDetailResponse>(`/api/unions/${unionId}/detail?days=${days}&hours=${hours}`, signal);
+}
+
+export function fetchUnionHourly(unionId: number, hours: number, signal: AbortSignal) {
+  return fetchJson<UnionHourlyPoint[]>(`/api/unions/${unionId}/hourly?hours=${hours}`, signal);
 }
 
 export interface ExportRankParams extends FetchRankParams {

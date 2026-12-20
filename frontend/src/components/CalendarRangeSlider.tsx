@@ -2,7 +2,7 @@
  * Constraint brief (Refactoring UI):
  * - Recessed well (bg-surface §6.4.1) inside raised card — no redundant outer border (§8.5.2).
  * - Inset inputs and track rail (shadow-inner §6.1.3); raised thumbs lift on drag (§6.2.2).
- * - Flipped contrast day-count badge (bg-primary-100 text-primary-700 §5.6.1).
+ * - Flipped contrast day-count badge (bg-[#FFE3B4] text-[#874018] §5.6.1).
  * - Only MM-DD labels on ticks/tooltips; clickable native date inputs retained; zero hover pointer text.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -24,6 +24,7 @@ interface CalendarRangeSliderProps {
   onChange: (start: string, end: string) => void;
   onCommit?: (start: string, end: string) => void;
   compact?: boolean;
+  custom?: boolean;
 }
 
 type DragTarget = 'start' | 'end' | 'window' | null;
@@ -36,6 +37,7 @@ export function CalendarRangeSlider({
   onChange,
   onCommit,
   compact = false,
+  custom = false,
 }: CalendarRangeSliderProps) {
   const trackRef = useRef<HTMLDivElement | null>(null);
   const dragTargetRef = useRef<DragTarget>(null);
@@ -276,7 +278,7 @@ export function CalendarRangeSlider({
 
   return (
     <div
-      className={`rounded-lg bg-surface ${
+      className={`rounded-lg bg-surface max-[375px]:px-2 ${
         compact ? 'px-4 py-3' : 'px-4 sm:px-5 py-4'
       } space-y-3`}
     >
@@ -310,7 +312,9 @@ export function CalendarRangeSlider({
           </div>
 
           {/* 保留可点击日历弹窗（内凹质感 §6.1.3） */}
-          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-surface-raised border border-border-strong shadow-inner focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-200 transition">
+          <div className={`inline-flex items-center gap-1.5 px-3 max-[375px]:px-1 max-[375px]:gap-1 py-1.5 rounded-md border shadow-inner focus-within:border-[#D87245] focus-within:ring-2 focus-within:ring-[#F7BA6A]/50 transition ${
+            custom ? 'bg-[#FFF5E0] border-[#DF803D] ring-2 ring-[#F7BA6A]/35' : 'bg-surface-raised border-border-strong'
+          }`}>
             <input
               type="date"
               aria-label="开始日期"
@@ -332,12 +336,12 @@ export function CalendarRangeSlider({
             />
           </div>
 
-          <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-primary-100 text-primary-700 tabular-nums">
+          <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-[#FFE3B4] text-[#874018] tabular-nums">
             {inclusiveDays}天增长
           </span>
         </div>
 
-        <span className="hidden sm:inline-flex items-center gap-1.5 text-xs text-ink-muted">
+        <span className={`${custom ? 'inline-flex text-[#874018]' : 'hidden sm:inline-flex text-ink-muted'} items-center gap-1.5 text-xs`}>
           <MoveHorizontal className="w-3.5 h-3.5 text-neutral-400" />
           {crossesMonth ? '跨月范围请用起止日期调整' : '滑块仅限当月，跨月请用起止日期选择'}
         </span>
@@ -373,7 +377,7 @@ export function CalendarRangeSlider({
                 left: `${startPct}%`,
                 width: `${Math.max(1.2, endPct - startPct)}%`,
               }}
-              className={`absolute h-2.5 rounded-full bg-primary-400 transition-transform ${
+              className={`absolute h-2.5 rounded-full bg-[#F5A24C] transition-transform ${
                 dragging === 'window' ? 'cursor-grabbing scale-y-110' : 'cursor-grab'
               }`}
             />
@@ -402,7 +406,7 @@ export function CalendarRangeSlider({
               data-slider-part="start"
               onKeyDown={e => handleThumbKeyDown('start', e)}
               style={{ left: `${startPct}%` }}
-              className={`absolute -translate-x-1/2 w-5 h-5 rounded-full bg-surface-raised border-2 border-primary-500 transition-all focus:outline-none focus-visible:ring-4 focus-visible:ring-primary-200 ${
+              className={`absolute -translate-x-1/2 w-5 h-5 rounded-full bg-surface-raised border-2 border-[#D87245] transition-all focus:outline-none focus-visible:ring-4 focus-visible:ring-[#F7BA6A]/50 ${
                 dragging === 'start'
                   ? 'scale-115 z-30 cursor-grabbing shadow-md'
                   : 'z-20 cursor-grab shadow-sm hover:shadow-md'
@@ -412,7 +416,7 @@ export function CalendarRangeSlider({
                 <div
                   className={`pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded text-xs font-semibold whitespace-nowrap tabular-nums shadow-xs ${
                     dragging === 'start'
-                      ? 'bg-primary-600 text-white'
+                      ? 'bg-[#B55328] text-white'
                       : 'bg-neutral-900 text-white'
                   }`}
                 >
@@ -433,7 +437,7 @@ export function CalendarRangeSlider({
               data-slider-part="end"
               onKeyDown={e => handleThumbKeyDown('end', e)}
               style={{ left: `${endPct}%` }}
-              className={`absolute -translate-x-1/2 w-5 h-5 rounded-full bg-surface-raised border-2 border-primary-500 transition-all focus:outline-none focus-visible:ring-4 focus-visible:ring-primary-200 ${
+              className={`absolute -translate-x-1/2 w-5 h-5 rounded-full bg-surface-raised border-2 border-[#D87245] transition-all focus:outline-none focus-visible:ring-4 focus-visible:ring-[#F7BA6A]/50 ${
                 dragging === 'end'
                   ? 'scale-115 z-30 cursor-grabbing shadow-md'
                   : 'z-20 cursor-grab shadow-sm hover:shadow-md'
@@ -443,7 +447,7 @@ export function CalendarRangeSlider({
                 <div
                   className={`pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded text-xs font-semibold whitespace-nowrap tabular-nums shadow-xs ${
                     dragging === 'end'
-                      ? 'bg-primary-600 text-white'
+                      ? 'bg-[#B55328] text-white'
                       : 'bg-neutral-900 text-white'
                   }`}
                 >

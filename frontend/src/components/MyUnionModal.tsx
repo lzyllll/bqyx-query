@@ -81,7 +81,7 @@ export function MyUnionModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-900/50 p-4"
+      className="ui-overlay fixed inset-0 z-50 flex items-center justify-center bg-neutral-900/50 p-4"
       onClick={onClose}
     >
       <div

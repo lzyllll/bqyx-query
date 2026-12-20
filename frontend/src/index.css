@@ -131,3 +131,50 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #bf9f7b;
 }
+
+.ui-fold {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.ui-fold[inert] {
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  opacity: 0;
+}
+
+@keyframes ui-fade {
+  from { opacity: 0; }
+}
+
+@keyframes ui-rise {
+  from { opacity: 0; transform: translateY(7px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ui-fold {
+    transition: grid-template-rows 260ms ease-in-out, opacity 160ms ease-out 80ms;
+  }
+
+  .ui-fold[inert] {
+    transition: grid-template-rows 260ms ease-in-out, opacity 110ms ease-in, visibility 0s 260ms;
+  }
+
+  .view-enter,
+  .ui-overlay,
+  dialog[open]::backdrop {
+    animation: ui-fade 160ms ease-out;
+  }
+
+  .ui-enter,
+  .ui-overlay > div,
+  dialog[open],
+  .ui-stagger > * {
+    animation: ui-rise 220ms cubic-bezier(.2, .75, .3, 1) backwards;
+  }
+
+  .ui-stagger > :nth-child(2) { animation-delay: 35ms; }
+  .ui-stagger > :nth-child(3) { animation-delay: 70ms; }
+  .ui-stagger > :nth-child(4) { animation-delay: 105ms; }
+  .ui-stagger > :nth-child(n+5) { animation-delay: 140ms; }
+}

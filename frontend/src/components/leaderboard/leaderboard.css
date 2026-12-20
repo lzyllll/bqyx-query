@@ -50,6 +50,44 @@
   background-position: right top, center;
 }
 
+.leaderboard-time {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.leaderboard-time[inert] {
+  grid-template-rows: 0fr;
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .leaderboard-time {
+    transition: grid-template-rows 360ms cubic-bezier(.22, .8, .28, 1);
+  }
+
+  .leaderboard-time[inert] {
+    transition: grid-template-rows 240ms ease-in-out, visibility 0s 240ms;
+  }
+
+  .leaderboard-range {
+    --reveal-delay: 155ms;
+  }
+
+  .leaderboard-presets > *,
+  .leaderboard-range {
+    transition:
+      opacity 180ms ease-out var(--reveal-delay, 0ms),
+      transform 210ms ease-out var(--reveal-delay, 0ms),
+      background-color 150ms, color 150ms, box-shadow 150ms;
+  }
+
+  .leaderboard-time[inert] :is(.leaderboard-presets > *, .leaderboard-range) {
+    opacity: 0;
+    transform: translateY(-6px);
+    transition: opacity 120ms ease-in, transform 150ms ease-in;
+  }
+}
+
 .leaderboard-mode {
   background-image: url("./honey.svg");
   background-repeat: no-repeat;

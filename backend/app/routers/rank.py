@@ -178,3 +178,24 @@ async def get_union_detail(
             meta={"days": days, "hours": hours, "unionId": union_id},
         )
     return {"success": True, "data": detail.model_dump()}
+
+
+@router.get("/unions/{union_id}/hourly")
+async def get_union_hourly(
+    union_id: int,
+    request: Request,
+    hours: int = Query(default=72, ge=12, le=168),
+):
+    if union_id <= 0:
+        return JSONResponse(status_code=400, content={"success": False, "error": "无效的军队 ID。"})
+    t0 = time.perf_counter()
+    points = await RankService.get_union_hourly(union_id, hours)
+    track_event_async(
+        event_type="union_detail",
+        feature_key="union:detail_hourly",
+        target_label=f"#{union_id} · {hours}h",
+        duration_ms=int((time.perf_counter() - t0) * 1000),
+        request=request,
+        meta={"hours": hours, "unionId": union_id},
+    )
+    return {"success": True, "data": [point.model_dump() for point in points]}
