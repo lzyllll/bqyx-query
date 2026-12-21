@@ -370,6 +370,10 @@ export function AnalyticsPage({ active, onOpenUnionDetail }: AnalyticsPageProps)
   const topFeatureRef = useEChart(topFeatureOption, active);
   const hourlyRef = useEChart(hourlyOption, active);
 
+  // 使用服务端的北京时间，全部历史模式下今天还没有操作时可能没有对应行。
+  const today = data?.dailyTrend.find(point => point.date === data.generatedAt.slice(0, 10));
+  const todayVisitors = today?.visitors ?? 0;
+
   const parseUnionIdFromLabel = (label: string): number | null => {
     const m = label.match(/#(\d+)/);
     return m ? Number(m[1]) : null;
@@ -480,15 +484,15 @@ export function AnalyticsPage({ active, onOpenUnionDetail }: AnalyticsPageProps)
                   <Users className="w-3.5 h-3.5" />
                 </HangingBookmark>
                 <div className="space-y-2">
-                  <div className="text-xs font-bold text-[#76411B]">独立访客（估算）</div>
+                  <div className="text-xs font-bold text-[#76411B]" title="北京时间今日零点起，按匿名访客标识去重估算">今日累计活跃人数</div>
                   <div className="text-xl sm:text-3xl font-extrabold text-[#4A2E1B] tabular-nums">
-                    {data.kpi.uniqueVisitors.toLocaleString()}
+                    {todayVisitors.toLocaleString()}
                   </div>
                   <div className="inline-flex flex-wrap items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FFF6E6] text-[11px] font-semibold text-[#76411B] tabular-nums">
-                    人均{' '}
+                    今日人均{' '}
                     <b>
-                      {data.kpi.uniqueVisitors > 0
-                        ? (data.kpi.totalEvents / data.kpi.uniqueVisitors).toFixed(1)
+                      {today && todayVisitors > 0
+                        ? (today.events / todayVisitors).toFixed(1)
                         : '0.0'}
                     </b>{' '}
                     次操作
